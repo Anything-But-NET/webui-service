@@ -7,12 +7,10 @@ import { EscalationsFilterBar } from "@/components/escalations-filter-bar";
 import { PageHeader, TableSkeleton } from "@/components/page-shell";
 import { PaginationBar } from "@/components/pagination-bar";
 import {
-  ChatChannelBadge,
   EscalationStatusBadge,
   ReasonCodeBadge,
 } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -68,10 +66,10 @@ async function EscalationsContent({
   const hasActiveFilters = Boolean(status || query_id || from || to);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
-        title="Escalations"
-        description="Review user-confirmed escalations, inspect context, and prepare expert answers."
+        title="Escalations."
+        description="User-confirmed inquiries routed to human authority."
       />
 
       <EscalationsFilterBar
@@ -83,27 +81,25 @@ async function EscalationsContent({
         size={size}
       />
 
-      <div className="border border-border bg-card overflow-x-auto">
-        <Table>
+      <div className="border border-border bg-surface">
+        <Table className="table-fixed w-full min-w-[1020px]">
           <TableHeader>
-            <TableRow className="bg-muted/40 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:bg-muted/40">
-              <TableHead className="px-4">Question</TableHead>
-              <TableHead className="px-4">Requester</TableHead>
-              <TableHead className="px-4">Status</TableHead>
-              <TableHead className="px-4">Response</TableHead>
-              <TableHead className="px-4">Channel</TableHead>
-              <TableHead className="px-4">Reason</TableHead>
-              <TableHead className="px-4">Confidence</TableHead>
-              <TableHead className="px-4">Created</TableHead>
-              <TableHead className="px-4 text-right">Action</TableHead>
+            <TableRow className="bg-panel/60 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:bg-panel/60">
+              <TableHead className="pl-4 pr-3">Question</TableHead>
+              <TableHead className="px-3 w-[190px]">Requester</TableHead>
+              <TableHead className="px-3 w-[156px]">Status</TableHead>
+              <TableHead className="px-3 w-[160px]">Response</TableHead>
+              <TableHead className="px-3 w-[72px]">Score</TableHead>
+              <TableHead className="px-3 w-[164px]">Created</TableHead>
+              <TableHead className="pl-3 pr-4 w-[108px] text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.items.length === 0 ? (
-              <TableRow>
+              <TableRow className="hover:bg-transparent">
                 <TableCell
-                  colSpan={9}
-                  className="px-4 py-10 text-center text-muted-foreground"
+                  colSpan={7}
+                  className="px-4 py-12 text-center font-mono text-xs text-muted-foreground"
                 >
                   <div className="flex flex-col items-center gap-2">
                     <span>
@@ -114,7 +110,7 @@ async function EscalationsContent({
                     {hasActiveFilters && (
                       <Link
                         href="/escalations"
-                        className="font-mono text-xs text-brand hover:underline"
+                        className="text-foreground underline underline-offset-4 hover:text-brand"
                       >
                         Clear filters
                       </Link>
@@ -124,33 +120,51 @@ async function EscalationsContent({
               </TableRow>
             ) : (
               data.items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="px-4 max-w-sm">
+                <TableRow key={item.id} className="hover:bg-panel/80">
+                  <TableCell className="pl-4 pr-3 min-w-0">
                     <Link
                       href={`/escalations/${item.id}`}
-                      className="block font-medium text-foreground hover:text-brand truncate transition-colors"
+                      className="block font-medium text-foreground hover:text-brand truncate mechanical-lever"
                       title={item.question_text}
                     >
                       {item.question_text}
                     </Link>
-                    <div className="font-mono text-[11px] text-muted-foreground truncate">
+                    <div
+                      className="font-mono text-[11px] text-muted-foreground truncate"
+                      title={item.query_id}
+                    >
                       {item.query_id}
                     </div>
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs text-foreground">
-                    {item.requester_email}
+                  <TableCell className="px-3 min-w-0">
+                    <div
+                      className="font-mono text-xs text-foreground truncate"
+                      title={item.requester_email}
+                    >
+                      {item.requester_email}
+                    </div>
+                    {item.channel && (
+                      <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                        {item.channel}
+                      </div>
+                    )}
                   </TableCell>
-                  <TableCell className="px-4">
-                    <EscalationStatusBadge status={item.status} />
+                  <TableCell className="px-3">
+                    <div className="flex flex-col items-start gap-1">
+                      <EscalationStatusBadge status={item.status} />
+                      {item.reason_code && (
+                        <ReasonCodeBadge reasonCode={item.reason_code} />
+                      )}
+                    </div>
                   </TableCell>
-                  <TableCell className="px-4 max-w-xs">
+                  <TableCell className="px-3 min-w-0">
                     {item.resolution_text ? (
-                      <div className="flex flex-col gap-0.5">
+                      <div className="flex flex-col gap-0.5 min-w-0">
                         <Badge
                           variant="outline"
-                          className="w-fit font-mono border-success/40 bg-success/10 text-success px-1.5 py-0.5"
+                          className="w-fit font-mono text-[10px] border-success/40 bg-success/10 text-success px-1.5 py-0.5"
                         >
-                          Recorded
+                          RECORDED
                         </Badge>
                         <span
                           className="text-xs text-muted-foreground truncate"
@@ -161,38 +175,30 @@ async function EscalationsContent({
                       </div>
                     ) : (
                       <span className="font-mono text-xs text-muted-foreground">
-                        Awaiting answer
+                        Awaiting
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="px-4">
-                    <ChatChannelBadge channel={item.channel} />
-                  </TableCell>
-                  <TableCell className="px-4">
-                    <ReasonCodeBadge reasonCode={item.reason_code} />
-                  </TableCell>
-                  <TableCell className="px-4 font-mono text-xs tabular-nums">
+                  <TableCell className="px-3 font-mono text-xs tabular-nums">
                     {item.confidence_score != null ? (
                       <span className="text-foreground">
                         {item.confidence_score.toFixed(3)}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">Not scored</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                  <TableCell className="px-3 font-mono text-[11px] text-muted-foreground whitespace-nowrap">
                     {formatDateTime(item.created_at)}
                   </TableCell>
-                  <TableCell className="px-4 text-right whitespace-nowrap">
-                    <Button
-                      variant="outline"
-                      size="xs"
-                      render={<Link href={`/escalations/${item.id}`} />}
-                      className="gap-1"
+                  <TableCell className="pl-3 pr-4 text-right whitespace-nowrap">
+                    <Link
+                      href={`/escalations/${item.id}`}
+                      className="mechanical-lever inline-flex items-center gap-1 h-7 px-2 border border-input bg-surface text-foreground hover:border-foreground font-mono text-[10px] uppercase tracking-[0.06em]"
                     >
                       <span>{item.resolution_text ? "View" : "Answer"}</span>
                       <ArrowRight className="size-3" />
-                    </Button>
+                    </Link>
                   </TableCell>
                 </TableRow>
               ))

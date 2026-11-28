@@ -1,7 +1,5 @@
 import Link from "next/link";
 import { AlertTriangle, ShieldOff } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function ErrorPanel({
   status,
@@ -13,27 +11,26 @@ export function ErrorPanel({
   const isForbidden = status === 403;
 
   return (
-    <Card className="border-destructive/50">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-destructive">
-          {isForbidden ? (
-            <ShieldOff className="size-4" />
-          ) : (
-            <AlertTriangle className="size-4" />
-          )}
-          <span>
-            {isForbidden ? "Access Denied (403)" : `Request Failed (${status})`}
-          </span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 text-sm text-muted-foreground">
-        <p>{message}</p>
-        <div>
-          <Button variant="outline" size="sm" render={<Link href="/" />}>
-            Back to overview
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="border border-destructive/50 bg-surface p-6 flex flex-col gap-4">
+      <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.08em] text-destructive">
+        {isForbidden ? (
+          <ShieldOff className="size-4" aria-hidden="true" />
+        ) : (
+          <AlertTriangle className="size-4" aria-hidden="true" />
+        )}
+        <span>
+          {isForbidden ? "Access Denied (403)" : `Request Failed (${status})`}
+        </span>
+      </div>
+      <p className="text-sm text-muted-foreground max-w-xl">{message}</p>
+      <div>
+        <Link
+          href="/"
+          className="mechanical-lever inline-flex items-center h-8 px-3.5 border border-input bg-background text-foreground hover:border-foreground font-mono text-[11px] uppercase tracking-[0.06em]"
+        >
+          Back to overview
+        </Link>
+      </div>
+    </div>
   );
 }

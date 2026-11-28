@@ -1,29 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  Activity,
-  ArrowUpRight,
-  BarChart3,
-  FileCode2,
-  FileText,
-  LifeBuoy,
-  Shield,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { PageHeader, TableSkeleton } from "@/components/page-shell";
 import {
   AuthorityBadge,
   OperatorStatusBadge,
 } from "@/components/status-badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { getServerSession } from "@/lib/auth";
 import { fetchQuestionOutcomeAnalytics } from "@/lib/core-api";
 import type { OperatorAuthority } from "@/lib/types";
@@ -33,7 +16,6 @@ interface DashboardModule {
   href: string;
   authority: OperatorAuthority;
   description: string;
-  icon: typeof FileText;
 }
 
 const MODULES: DashboardModule[] = [
@@ -42,64 +24,56 @@ const MODULES: DashboardModule[] = [
     href: "/analytics",
     authority: "ANALYTICS",
     description:
-      "Monitor answer rates, safe no-answers, escalations, latency percentiles, and daily trends.",
-    icon: BarChart3,
+      "Answer rates, safe abstentions, escalations, latency percentiles, and daily UTC trends.",
   },
   {
     title: "Escalations",
     href: "/escalations",
     authority: "ESCALATIONS",
     description:
-      "Review user-confirmed escalations, inspect RAG citations, and update resolution statuses.",
-    icon: LifeBuoy,
+      "User-confirmed escalation queue, retrieved source context, and expert resolution state machine.",
   },
   {
     title: "Prompt Versions",
     href: "/prompts",
     authority: "PROMPTS",
     description:
-      "Inspect versioned RAG system prompts, model metadata, and per-prompt outcome metrics.",
-    icon: FileCode2,
+      "Read-only inspection of content-addressed system prompts, metadata, and scoped outcomes.",
   },
   {
     title: "Documents",
     href: "/documents",
     authority: "METADATA",
     description:
-      "Inspect indexed corpus documents, source systems, and sync timestamps.",
-    icon: FileText,
+      "Indexed corpus records, source origins, and synchronization timestamps.",
   },
   {
     title: "Ingestion Logs",
     href: "/logs/ingestion",
     authority: "LOGS",
     description:
-      "Track document fetch, parse, and vector storage pipeline runs and errors.",
-    icon: Activity,
+      "Document acquisition, parsing, and vector storage pipeline runs and failures.",
   },
   {
     title: "Generation Logs",
     href: "/logs/generation",
     authority: "LOGS",
     description:
-      "Audit RAG query outcomes, confidence scores, and failure categories.",
-    icon: Sparkles,
+      "Query outcomes, calibrated confidence scores, latencies, and error categories.",
   },
   {
     title: "Users & ACLs",
     href: "/users",
     authority: "USERS",
     description:
-      "Review user directory emails, group memberships, and ACL sync freshness.",
-    icon: Users,
+      "Synchronized directory emails, group memberships, and clearance freshness.",
   },
   {
     title: "Operators",
     href: "/operators",
     authority: "OPERATORS",
     description:
-      "Manage dashboard operators, inspect authorities, and toggle ACTIVE/BLOCKED.",
-    icon: Shield,
+      "Control plane operator accounts, granted authorities, and active status.",
   },
 ];
 
@@ -131,129 +105,114 @@ async function DashboardOverview() {
       : "—";
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="SoVa Copilot Overview" />
-
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <CardTitle className="font-mono text-base">{user.email}</CardTitle>
-          </div>
-          <OperatorStatusBadge status={user.status} />
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-2 pt-0">
-          <span className="text-xs text-muted-foreground mr-1">
-            Granted authorities:
-          </span>
-          {user.authorities.length > 0 ? (
-            user.authorities.map((auth) => (
-              <AuthorityBadge key={auth} authority={auth} />
-            ))
-          ) : (
-            <span className="text-xs font-mono text-muted-foreground">
-              NONE
+    <div className="flex flex-col gap-10">
+      <PageHeader
+        title="Control Plane."
+        actions={
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs text-muted-foreground">
+              {user.email}
             </span>
-          )}
-        </CardContent>
-      </Card>
+            <OperatorStatusBadge status={user.status} />
+          </div>
+        }
+      />
 
+      {/* Operator Authorities Datum Strip */}
+      <div className="flex flex-wrap items-center gap-2 -mt-4">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground mr-2">
+          Authorities
+        </span>
+        {user.authorities.length > 0 ? (
+          user.authorities.map((auth) => (
+            <AuthorityBadge key={auth} authority={auth} />
+          ))
+        ) : (
+          <span className="font-mono text-xs text-muted-foreground">NONE</span>
+        )}
+      </div>
+
+      {/* Live KPI Band */}
       {analytics && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card>
-            <CardHeader className="pb-1">
-              <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-                Total Questions
-              </span>
-            </CardHeader>
-            <CardContent>
-              <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
-                {analytics.total_questions.toLocaleString("en-US")}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-1">
-              <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-                Answer Rate
-              </span>
-            </CardHeader>
-            <CardContent>
-              <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
-                {answerRate}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-1">
-              <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-                Avg Confidence
-              </span>
-            </CardHeader>
-            <CardContent>
-              <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
-                {analytics.avg_confidence_score != null
-                  ? analytics.avg_confidence_score.toFixed(3)
-                  : "Not scored"}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-1">
-              <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-                Latency (Avg / P95)
-              </span>
-            </CardHeader>
-            <CardContent>
-              <div className="font-mono text-xl font-semibold tabular-nums text-foreground">
-                {analytics.avg_latency_ms != null
-                  ? `${Math.round(analytics.avg_latency_ms).toLocaleString("en-US")} ms`
-                  : "Not recorded"}
-                <span className="text-muted-foreground font-normal mx-1.5">/</span>
-                {analytics.p95_latency_ms != null
-                  ? `${Math.round(analytics.p95_latency_ms).toLocaleString("en-US")} ms`
-                  : "Not recorded"}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-border bg-surface">
+          <div className="p-6 border-r border-b border-border space-y-2">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+              Total Questions
+            </dt>
+            <dd className="font-mono text-3xl font-medium tabular-nums text-foreground">
+              {analytics.total_questions.toLocaleString("en-US")}
+            </dd>
+          </div>
+          <div className="p-6 border-r border-b border-border space-y-2">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+              Answer Rate
+            </dt>
+            <dd className="font-mono text-3xl font-medium tabular-nums text-foreground">
+              {answerRate}
+            </dd>
+          </div>
+          <div className="p-6 border-r border-b border-border space-y-2">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+              Avg Confidence
+            </dt>
+            <dd className="font-mono text-3xl font-medium tabular-nums text-foreground">
+              {analytics.avg_confidence_score != null
+                ? analytics.avg_confidence_score.toFixed(3)
+                : "Not scored"}
+            </dd>
+          </div>
+          <div className="p-6 border-r border-b border-border space-y-2">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+              Latency (Avg / P95)
+            </dt>
+            <dd className="font-mono text-xl font-medium tabular-nums text-foreground pt-1">
+              {analytics.avg_latency_ms != null
+                ? `${Math.round(analytics.avg_latency_ms).toLocaleString("en-US")} ms`
+                : "Not recorded"}
+              <span className="text-muted-foreground font-normal mx-1.5">/</span>
+              {analytics.p95_latency_ms != null
+                ? `${Math.round(analytics.p95_latency_ms).toLocaleString("en-US")} ms`
+                : "Not recorded"}
+            </dd>
+          </div>
+        </dl>
       )}
 
+      {/* Module Directory */}
       {availableModules.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>No Modules Assigned</CardTitle>
-            <CardDescription>
-              Your operator account currently has no dashboard authorities
-              assigned. Contact an administrator with OPERATORS access.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <div className="border border-border bg-surface p-8 space-y-2">
+          <h2 className="text-base font-medium text-foreground">
+            No modules assigned.
+          </h2>
+          <p className="text-sm text-muted-foreground max-w-xl">
+            This operator account has no dashboard authorities assigned. Request
+            access from an administrator with OPERATORS authority.
+          </p>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {availableModules.map((mod) => {
-            const Icon = mod.icon;
-            return (
-              <Link
-                key={mod.href}
-                href={mod.href}
-                className="group block focus:outline-none"
-              >
-                <Card className="h-full transition-colors group-hover:border-brand/70 group-focus-visible:border-ring">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <Icon className="size-4 text-brand" />
-                      <AuthorityBadge authority={mod.authority} />
-                    </div>
-                    <CardTitle className="flex items-center justify-between pt-2">
-                      <span>{mod.title}</span>
-                      <ArrowUpRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand" />
-                    </CardTitle>
-                    <CardDescription>{mod.description}</CardDescription>
-                  </CardHeader>
-                </Card>
-              </Link>
-            );
-          })}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-border">
+          {availableModules.map((mod) => (
+            <Link
+              key={mod.href}
+              href={mod.href}
+              className="mechanical-lever group border-r border-b border-border bg-background hover:bg-surface p-6 flex flex-col justify-between gap-6 focus-visible:outline-1 focus-visible:outline-brand"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                    {mod.authority}
+                  </span>
+                  <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-brand mechanical-lever" />
+                </div>
+                <h2 className="text-lg font-medium tracking-tight text-foreground">
+                  {mod.title}
+                </h2>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {mod.description}
+                </p>
+              </div>
+            </Link>
+          ))}
         </div>
       )}
     </div>

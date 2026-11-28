@@ -8,15 +8,8 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { useSession } from "@/components/session-provider";
+import { SovaLogo } from "@/components/sova-logo";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Field,
   FieldError,
@@ -27,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import type { DashboardErrorResponse, SessionUser } from "@/lib/types";
 
 const formSchema = z.object({
-  email: z.email("Should be valid email"),
+  email: z.email("Valid operator email required"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -71,97 +64,118 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center py-6 md:py-12 gap-4">
+    <div className="flex flex-col items-center justify-center py-10 md:py-20 gap-5">
       {user && (
-        <div className="w-full max-w-md border border-border bg-card px-4 py-3 flex items-center justify-between gap-3 text-xs">
-          <span className="text-muted-foreground">
-            Active session:{" "}
-            <span className="font-mono text-foreground">{user.email}</span>
+        <div className="w-full max-w-md border border-border bg-surface px-4 py-3 flex items-center justify-between gap-3 font-mono text-xs">
+          <span className="text-muted-foreground truncate">
+            Signed in as <span className="text-foreground">{user.email}</span>
           </span>
-          <Button variant="outline" size="xs" render={<Link href="/" />}>
-            Dashboard
-          </Button>
+          <Link
+            href="/"
+            className="mechanical-lever shrink-0 px-2.5 py-1 border border-input bg-background text-foreground hover:border-foreground uppercase text-[11px]"
+          >
+            Open
+          </Link>
         </div>
       )}
 
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Login to dashboard</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form id="login-form" onSubmit={form.handleSubmit(onSubmit)}>
-            <FieldGroup>
-              <div className="flex flex-col gap-5">
-                {serverError && (
-                  <div
-                    role="alert"
-                    className="border border-destructive/60 bg-destructive/10 px-3 py-2 text-xs text-destructive"
-                  >
-                    {serverError}
-                  </div>
+      <div className="w-full max-w-md border border-border bg-surface p-8 space-y-8">
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-3">
+            <SovaLogo className="size-5 shrink-0" />
+            <span className="font-mono text-xs tracking-[0.16em] uppercase text-foreground">
+              SoVa
+            </span>
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="font-heading text-4xl font-normal tracking-[-0.02em] leading-[1.02] text-foreground">
+              Operator Sign-In.
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Authenticate to access control plane telemetry and governance.
+            </p>
+          </div>
+        </div>
+
+        <form id="login-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <FieldGroup>
+            <div className="flex flex-col gap-5">
+              {serverError && (
+                <div
+                  role="alert"
+                  className="border border-destructive/60 bg-destructive/10 px-3 py-2.5 font-mono text-xs text-destructive"
+                >
+                  {serverError}
+                </div>
+              )}
+              <Controller
+                name="email"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel
+                      htmlFor="login-email"
+                      className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
+                    >
+                      Email
+                    </FieldLabel>
+                    <Input
+                      {...field}
+                      id="login-email"
+                      aria-invalid={fieldState.invalid}
+                      placeholder="operator@company.com"
+                      autoComplete="email"
+                      className="h-10 font-mono text-xs"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
                 )}
-                <Controller
-                  name="email"
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="login-email">Email</FieldLabel>
-                      <Input
-                        {...field}
-                        id="login-email"
-                        aria-invalid={fieldState.invalid}
-                        placeholder="operator@company.com"
-                        autoComplete="email"
-                      />
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
-                    </Field>
-                  )}
-                />
-                <Controller
-                  name="password"
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="login-password">Password</FieldLabel>
-                      <Input
-                        {...field}
-                        id="login-password"
-                        aria-invalid={fieldState.invalid}
-                        placeholder=""
-                        type="password"
-                        autoComplete="current-password"
-                      />
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
-                    </Field>
-                  )}
-                />
-              </div>
-            </FieldGroup>
-          </form>
-        </CardContent>
-        <CardFooter className="flex-col gap-2">
+              />
+              <Controller
+                name="password"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel
+                      htmlFor="login-password"
+                      className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
+                    >
+                      Password
+                    </FieldLabel>
+                    <Input
+                      {...field}
+                      id="login-password"
+                      aria-invalid={fieldState.invalid}
+                      placeholder=""
+                      type="password"
+                      autoComplete="current-password"
+                      className="h-10 font-mono text-xs"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </div>
+          </FieldGroup>
+
           <Button
             type="submit"
-            className="w-full gap-2"
-            form="login-form"
+            className="w-full h-10 gap-2 font-mono text-xs uppercase tracking-[0.08em]"
             disabled={form.formState.isSubmitting}
           >
             {form.formState.isSubmitting && (
               <Loader2 className="size-4 animate-spin" />
             )}
             <span>
-              {form.formState.isSubmitting ? "Signing in..." : "Login"}
+              {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
             </span>
           </Button>
-        </CardFooter>
-      </Card>
+        </form>
+      </div>
     </div>
   );
 }

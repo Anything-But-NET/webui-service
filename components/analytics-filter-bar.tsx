@@ -43,8 +43,18 @@ export function AnalyticsFilterBar({
   const [toLocal, setToLocal] = useState<string>(() =>
     toLocalDateTimeInput(initialTo)
   );
+  const [dateError, setDateError] = useState<string | null>(null);
 
   function pushParams(nextChannel: string, nextFrom?: string, nextTo?: string) {
+    if (
+      nextFrom &&
+      nextTo &&
+      new Date(nextTo).getTime() < new Date(nextFrom).getTime()
+    ) {
+      setDateError("End date (To) cannot be earlier than start date (From).");
+      return;
+    }
+    setDateError(null);
     const sp = new URLSearchParams();
     if (nextChannel !== ALL_VALUE) sp.set("channel", nextChannel);
     if (nextFrom) sp.set("from", nextFrom);
@@ -63,12 +73,14 @@ export function AnalyticsFilterBar({
     const start = new Date(now.getTime() - hours * 60 * 60 * 1000);
     const fromIso = start.toISOString();
     const toIso = now.toISOString();
+    setDateError(null);
     setFromLocal(toLocalDateTimeInput(fromIso));
     setToLocal(toLocalDateTimeInput(toIso));
     pushParams(channel, fromIso, toIso);
   }
 
   function handleReset() {
+    setDateError(null);
     setChannel(ALL_VALUE);
     setFromLocal("");
     setToLocal("");
@@ -76,33 +88,31 @@ export function AnalyticsFilterBar({
   }
 
   return (
-    <div className="flex flex-col gap-3 border border-border bg-card p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-        <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-          Query Scope
+    <div className="flex flex-col gap-4 border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+          Window
         </span>
-        <div className="flex items-center gap-1.5">
-          {PRESETS.map((preset) => (
-            <Button
+        <div className="inline-flex border border-border bg-surface">
+          {PRESETS.map((preset, idx) => (
+            <button
               key={preset.label}
               type="button"
-              variant="outline"
-              size="sm"
-              className="h-7 px-2.5 font-mono text-xs"
               onClick={() => handlePreset(preset.hours)}
+              className={`mechanical-lever h-7 px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground hover:text-foreground hover:bg-panel ${
+                idx > 0 ? "border-l border-border" : ""
+              }`}
             >
-              Last {preset.label}
-            </Button>
+              {preset.label}
+            </button>
           ))}
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            size="sm"
-            className="h-7 px-2.5 font-mono text-xs text-muted-foreground"
             onClick={handleReset}
+            className="mechanical-lever h-7 px-3 border-l border-border font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground hover:text-foreground hover:bg-panel"
           >
-            All time
-          </Button>
+            All
+          </button>
         </div>
       </div>
 
@@ -111,14 +121,14 @@ export function AnalyticsFilterBar({
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
       >
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
             Channel
           </label>
           <Select
             value={channel}
             onValueChange={(value) => setChannel(value ?? ALL_VALUE)}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger className="w-full h-8 font-mono text-xs">
               <SelectValue placeholder="All channels" />
             </SelectTrigger>
             <SelectContent>
@@ -135,7 +145,7 @@ export function AnalyticsFilterBar({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="analytics-filter-from"
-            className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+            className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
           >
             From
           </label>
@@ -143,15 +153,19 @@ export function AnalyticsFilterBar({
             id="analytics-filter-from"
             type="datetime-local"
             value={fromLocal}
-            onChange={(e) => setFromLocal(e.target.value)}
-            className="font-mono text-xs"
+            aria-invalid={Boolean(dateError)}
+            onChange={(e) => {
+              setFromLocal(e.target.value);
+              if (dateError) setDateError(null);
+            }}
+            className="h-8 font-mono text-xs"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="analytics-filter-to"
-            className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+            className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
           >
             To
           </label>
@@ -159,13 +173,21 @@ export function AnalyticsFilterBar({
             id="analytics-filter-to"
             type="datetime-local"
             value={toLocal}
-            onChange={(e) => setToLocal(e.target.value)}
-            className="font-mono text-xs"
+            aria-invalid={Boolean(dateError)}
+            onChange={(e) => {
+              setToLocal(e.target.value);
+              if (dateError) setDateError(null);
+            }}
+            className="h-8 font-mono text-xs"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="submit" size="sm" className="flex-1 gap-1.5">
+          <Button
+            type="submit"
+            size="sm"
+            className="flex-1 h-8 gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em]"
+          >
             <Search className="size-3.5" />
             <span>Apply</span>
           </Button>
@@ -173,6 +195,7 @@ export function AnalyticsFilterBar({
             type="button"
             variant="outline"
             size="sm"
+            className="h-8"
             onClick={handleReset}
             aria-label="Reset analytics filters"
           >
@@ -180,6 +203,12 @@ export function AnalyticsFilterBar({
           </Button>
         </div>
       </form>
+
+      {dateError && (
+        <p role="alert" className="font-mono text-xs text-destructive">
+          {dateError}
+        </p>
+      )}
     </div>
   );
 }

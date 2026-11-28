@@ -4,6 +4,7 @@ import type {
   DashboardErrorResponse,
   DocumentMetadataItem,
   ErrorCategory,
+  EscalationAnalyticsResponse,
   EscalationDetail,
   EscalationItem,
   EscalationResolutionStatus,
@@ -117,6 +118,16 @@ export function fetchQuestionOutcomeAnalytics(params: {
 }) {
   return coreGet<QuestionOutcomesAnalyticsResponse>(
     `/api/v1/dash/analytics/outcomes${buildQuery(params)}`
+  );
+}
+
+export function fetchEscalationAnalytics(params: {
+  from?: string;
+  to?: string;
+  channel?: ChatChannel;
+}) {
+  return coreGet<EscalationAnalyticsResponse>(
+    `/api/v1/dash/analytics/escalations${buildQuery(params)}`
   );
 }
 

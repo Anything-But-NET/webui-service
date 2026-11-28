@@ -44,13 +44,13 @@ async function OperatorsContent({
   const currentEmail = session.user?.email;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Dashboard Operators" />
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Operators." />
 
-      <div className="border border-border bg-card">
+      <div className="border border-border bg-surface overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/40 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:bg-muted/40">
+            <TableRow className="bg-panel/60 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:bg-panel/60">
               <TableHead className="px-4">Email</TableHead>
               <TableHead className="px-4">Status</TableHead>
               <TableHead className="px-4">Authorities</TableHead>
@@ -64,18 +64,18 @@ async function OperatorsContent({
               <TableRow>
                 <TableCell
                   colSpan={6}
-                  className="px-4 py-10 text-center text-muted-foreground"
+                  className="px-4 py-12 text-center font-mono text-xs text-muted-foreground"
                 >
                   No operators found.
                 </TableCell>
               </TableRow>
             ) : (
               data.items.map((op) => (
-                <TableRow key={op.id}>
+                <TableRow key={op.id} className="hover:bg-panel/80">
                   <TableCell className="px-4 font-mono text-xs text-foreground">
                     <span>{op.email}</span>
                     {currentEmail === op.email && (
-                      <span className="ml-2 border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <span className="ml-2 border border-border bg-surface px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
                         You
                       </span>
                     )}
@@ -96,10 +96,10 @@ async function OperatorsContent({
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs text-muted-foreground">
+                  <TableCell className="px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
                     {formatDateTime(op.last_refreshed_at)}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs text-muted-foreground">
+                  <TableCell className="px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
                     {formatDateTime(op.created_at)}
                   </TableCell>
                   <TableCell className="px-4 text-right">

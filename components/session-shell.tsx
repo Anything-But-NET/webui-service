@@ -16,7 +16,7 @@ export default async function SessionShell({
       initialNeedsRefresh={session.needsCookieRefresh}
     >
       <Navbar />
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-5 sm:px-8 py-10">
         {children}
       </main>
     </SessionProvider>

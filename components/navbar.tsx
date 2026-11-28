@@ -5,181 +5,149 @@ import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { useSession } from "@/components/session-provider";
 import { SovaLogo } from "@/components/sova-logo";
-import { Button } from "./ui/button";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "./ui/navigation-menu";
+import type { OperatorAuthority } from "@/lib/types";
+
+interface NavItem {
+  label: string;
+  href: string;
+  match: (pathname: string) => boolean;
+  requires?: OperatorAuthority | "ESCALATIONS_OR_OPERATORS";
+}
+
+const NAV_ITEMS: NavItem[] = [
+  {
+    label: "Analytics",
+    href: "/analytics",
+    match: (p) => p.startsWith("/analytics"),
+    requires: "ANALYTICS",
+  },
+  {
+    label: "Escalations",
+    href: "/escalations",
+    match: (p) => p.startsWith("/escalations"),
+    requires: "ESCALATIONS_OR_OPERATORS",
+  },
+  {
+    label: "Prompts",
+    href: "/prompts",
+    match: (p) => p.startsWith("/prompts"),
+    requires: "PROMPTS",
+  },
+  {
+    label: "Documents",
+    href: "/documents",
+    match: (p) => p.startsWith("/documents"),
+    requires: "METADATA",
+  },
+  {
+    label: "Ingestion",
+    href: "/logs/ingestion",
+    match: (p) => p.startsWith("/logs/ingestion"),
+    requires: "LOGS",
+  },
+  {
+    label: "Generation",
+    href: "/logs/generation",
+    match: (p) => p.startsWith("/logs/generation"),
+    requires: "LOGS",
+  },
+  {
+    label: "Users",
+    href: "/users",
+    match: (p) => p.startsWith("/users"),
+    requires: "USERS",
+  },
+  {
+    label: "Operators",
+    href: "/operators",
+    match: (p) => p.startsWith("/operators"),
+    requires: "OPERATORS",
+  },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
   const { user, logout } = useSession();
 
   const authorities = new Set(user?.authorities ?? []);
-  const canAnalytics = authorities.has("ANALYTICS");
-  const canEscalations =
-    authorities.has("ESCALATIONS") || authorities.has("OPERATORS");
-  const canPrompts = authorities.has("PROMPTS");
-  const canMetadata = authorities.has("METADATA");
-  const canLogs = authorities.has("LOGS");
-  const canUsers = authorities.has("USERS");
-  const canOperators = authorities.has("OPERATORS");
+  const visibleItems = user
+    ? NAV_ITEMS.filter((item) => {
+        if (!item.requires) return true;
+        if (item.requires === "ESCALATIONS_OR_OPERATORS") {
+          return authorities.has("ESCALATIONS") || authorities.has("OPERATORS");
+        }
+        return authorities.has(item.requires);
+      })
+    : [];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-40 h-16 border-b border-border bg-background">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-full flex items-center justify-between gap-6">
+        <div className="flex items-center gap-8 h-full min-w-0">
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground hover:text-brand transition-colors"
+            className="inline-flex items-center gap-3 shrink-0 focus-visible:outline-1 focus-visible:outline-brand focus-visible:outline-offset-4"
           >
             <SovaLogo className="size-4 shrink-0" />
-            <span className="font-heading text-base tracking-normal">
-              SoVa Copilot
+            <span className="text-sm font-medium tracking-[0.16em] text-foreground uppercase">
+              SoVa
             </span>
           </Link>
 
-          {user && (
-            <NavigationMenu>
-              <NavigationMenuList>
-                {canAnalytics && (
-                  <NavigationMenuItem>
-                    <NavigationMenuLink
-                      active={pathname.startsWith("/analytics")}
-                      render={<Link href="/analytics" />}
-                    >
-                      Analytics
-                    </NavigationMenuLink>
-                  </NavigationMenuItem>
-                )}
-
-                {canEscalations && (
-                  <NavigationMenuItem>
-                    <NavigationMenuLink
-                      active={pathname.startsWith("/escalations")}
-                      render={<Link href="/escalations" />}
-                    >
-                      Escalations
-                    </NavigationMenuLink>
-                  </NavigationMenuItem>
-                )}
-
-                {canPrompts && (
-                  <NavigationMenuItem>
-                    <NavigationMenuLink
-                      active={pathname.startsWith("/prompts")}
-                      render={<Link href="/prompts" />}
-                    >
-                      Prompts
-                    </NavigationMenuLink>
-                  </NavigationMenuItem>
-                )}
-
-                {canMetadata && (
-                  <NavigationMenuItem>
-                    <NavigationMenuLink
-                      active={pathname.startsWith("/documents")}
-                      render={<Link href="/documents" />}
-                    >
-                      Documents
-                    </NavigationMenuLink>
-                  </NavigationMenuItem>
-                )}
-
-                {canLogs && (
-                  <NavigationMenuItem>
-                    <NavigationMenuTrigger
-                      className={
-                        pathname.startsWith("/logs")
-                          ? "bg-muted text-foreground"
-                          : undefined
-                      }
-                    >
-                      Logs
-                    </NavigationMenuTrigger>
-                    <NavigationMenuContent className="min-w-44">
-                      <ul className="grid gap-1">
-                        <li>
-                          <NavigationMenuLink
-                            active={pathname.startsWith("/logs/ingestion")}
-                            render={<Link href="/logs/ingestion" />}
-                          >
-                            <div>
-                              <div className="font-medium">Ingestion</div>
-                              <div className="text-xs text-muted-foreground">
-                                Document sync jobs & failures
-                              </div>
-                            </div>
-                          </NavigationMenuLink>
-                        </li>
-                        <li>
-                          <NavigationMenuLink
-                            active={pathname.startsWith("/logs/generation")}
-                            render={<Link href="/logs/generation" />}
-                          >
-                            <div>
-                              <div className="font-medium">Generation</div>
-                              <div className="text-xs text-muted-foreground">
-                                RAG query outcomes & scores
-                              </div>
-                            </div>
-                          </NavigationMenuLink>
-                        </li>
-                      </ul>
-                    </NavigationMenuContent>
-                  </NavigationMenuItem>
-                )}
-
-                {canUsers && (
-                  <NavigationMenuItem>
-                    <NavigationMenuLink
-                      active={pathname.startsWith("/users")}
-                      render={<Link href="/users" />}
-                    >
-                      Users
-                    </NavigationMenuLink>
-                  </NavigationMenuItem>
-                )}
-
-                {canOperators && (
-                  <NavigationMenuItem>
-                    <NavigationMenuLink
-                      active={pathname.startsWith("/operators")}
-                      render={<Link href="/operators" />}
-                    >
-                      Operators
-                    </NavigationMenuLink>
-                  </NavigationMenuItem>
-                )}
-              </NavigationMenuList>
-            </NavigationMenu>
+          {user && visibleItems.length > 0 && (
+            <nav
+              aria-label="Primary"
+              className="flex items-stretch h-full overflow-x-auto no-scrollbar"
+            >
+              {visibleItems.map((item) => {
+                const active = item.match(pathname);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`mechanical-lever relative px-3.5 inline-flex items-center font-mono text-[11px] tracking-[0.08em] uppercase whitespace-nowrap focus-visible:outline-1 focus-visible:outline-brand ${
+                      active
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-brand"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
           )}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4 shrink-0">
           {user ? (
-              <Button
-                variant="outline"
-                size="sm"
+            <>
+              <span className="hidden xl:inline-block font-mono text-[11px] text-muted-foreground truncate max-w-52">
+                {user.email}
+              </span>
+              <button
+                type="button"
                 onClick={() => void logout()}
-                className="gap-1.5"
+                className="mechanical-lever inline-flex items-center gap-2 h-8 px-3 border border-input bg-background text-muted-foreground hover:text-foreground hover:border-foreground font-mono text-[11px] tracking-[0.06em] uppercase focus-visible:outline-1 focus-visible:outline-brand"
               >
-                <LogOut className="size-3.5" />
+                <LogOut className="size-3.5" aria-hidden="true" />
                 <span>Logout</span>
-              </Button>
+              </button>
+            </>
           ) : (
             pathname !== "/login" && (
-              <Button
-                variant="default"
-                size="sm"
-                render={<Link href="/login" />}
+              <Link
+                href="/login"
+                className="mechanical-lever inline-flex items-center h-8 px-4 bg-primary text-primary-foreground hover:bg-brand hover:text-foreground font-mono text-[11px] tracking-[0.06em] uppercase"
               >
-                Login
-              </Button>
+                Sign in
+              </Link>
             )
           )}
         </div>

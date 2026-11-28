@@ -41,13 +41,16 @@ async function PromptsListContent({
   const data = result.data;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Prompt Versions" />
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        title="Prompt Versions."
+        description="Content-addressed system prompt lineage and scoped outcome telemetry."
+      />
 
-      <div className="border border-border bg-card">
+      <div className="border border-border bg-surface overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/40 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:bg-muted/40">
+            <TableRow className="bg-panel/60 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:bg-panel/60">
               <TableHead className="px-4">Prompt Version ID</TableHead>
               <TableHead className="px-4">Created At</TableHead>
               <TableHead className="px-4 text-right">Inspect</TableHead>
@@ -58,18 +61,18 @@ async function PromptsListContent({
               <TableRow>
                 <TableCell
                   colSpan={3}
-                  className="px-4 py-10 text-center text-muted-foreground"
+                  className="px-4 py-12 text-center font-mono text-xs text-muted-foreground"
                 >
                   No prompt versions found.
                 </TableCell>
               </TableRow>
             ) : (
               data.items.map((prompt) => (
-                <TableRow key={prompt.id}>
+                <TableRow key={prompt.id} className="hover:bg-panel/80">
                   <TableCell className="px-4 font-mono text-xs text-foreground">
                     <Link
                       href={`/prompts/${prompt.id}`}
-                      className="hover:text-brand transition-colors"
+                      className="hover:text-brand mechanical-lever"
                     >
                       {prompt.id}
                     </Link>
@@ -80,7 +83,7 @@ async function PromptsListContent({
                   <TableCell className="px-4 text-right">
                     <Link
                       href={`/prompts/${prompt.id}`}
-                      className="inline-flex items-center gap-1 font-mono text-xs text-brand hover:underline"
+                      className="mechanical-lever inline-flex items-center gap-1 font-mono text-xs text-foreground hover:text-brand"
                     >
                       <span>Details & Metrics</span>
                       <ArrowUpRight className="size-3.5" />

@@ -35,13 +35,13 @@ async function DocumentsContent({
   const data = result.data;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Documents" />
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Documents." />
 
-      <div className="border border-border bg-card">
+      <div className="border border-border bg-surface overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/40 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:bg-muted/40">
+            <TableRow className="bg-panel/60 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:bg-panel/60">
               <TableHead className="px-4">Title</TableHead>
               <TableHead className="px-4">Document ID</TableHead>
               <TableHead className="px-4">Source</TableHead>
@@ -55,15 +55,15 @@ async function DocumentsContent({
               <TableRow>
                 <TableCell
                   colSpan={6}
-                  className="px-4 py-10 text-center text-muted-foreground"
+                  className="px-4 py-12 text-center font-mono text-xs text-muted-foreground"
                 >
                   No documents indexed yet.
                 </TableCell>
               </TableRow>
             ) : (
               data.items.map((doc) => (
-                <TableRow key={doc.document_id}>
-                  <TableCell className="px-4 max-w-xs truncate" title={doc.title ?? undefined}>
+                <TableRow key={doc.document_id} className="hover:bg-panel/80">
+                  <TableCell className="px-4 max-w-xs truncate text-foreground" title={doc.title ?? undefined}>
                     {doc.title ?? (
                       <span className="text-muted-foreground">—</span>
                     )}
@@ -74,10 +74,10 @@ async function DocumentsContent({
                   <TableCell className="px-4 font-mono text-xs text-muted-foreground">
                     {doc.source_system ?? "—"}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs text-muted-foreground">
+                  <TableCell className="px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
                     {formatDateTime(doc.last_updated)}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs text-muted-foreground">
+                  <TableCell className="px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
                     {formatDateTime(doc.last_sync_at)}
                   </TableCell>
                   <TableCell className="px-4 text-right">
@@ -86,7 +86,7 @@ async function DocumentsContent({
                         href={doc.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-xs text-brand hover:underline"
+                        className="mechanical-lever inline-flex items-center gap-1 font-mono text-xs text-foreground hover:text-brand"
                       >
                         <span>Open</span>
                         <ExternalLink className="size-3" />

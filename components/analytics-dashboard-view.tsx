@@ -1,9 +1,3 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import type {
   GenerationOutcome,
   QuestionOutcomesAnalyticsResponse,
@@ -80,228 +74,204 @@ export function AnalyticsDashboardView({
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {total > 0 && total < 20 && (
-        <div className="border border-border bg-muted/30 px-3 py-2 font-mono text-xs text-muted-foreground">
+        <div className="border-l-2 border-warning bg-surface px-4 py-2.5 font-mono text-xs text-muted-foreground">
           Small sample: {total} {total === 1 ? "question" : "questions"} in
           this scope ({totalConfidenceScored} scored). Percentages and
           percentiles may fluctuate.
         </div>
       )}
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader className="pb-1">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              Total Questions
-            </span>
-          </CardHeader>
-          <CardContent>
-            <div className="font-mono text-3xl font-semibold tabular-nums text-foreground">
-              {total.toLocaleString("en-US")}
-            </div>
-          </CardContent>
-        </Card>
+      {/* KPI Band */}
+      <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-border bg-surface">
+        <div className="p-6 border-r border-b border-border space-y-2">
+          <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            Total Questions
+          </dt>
+          <dd className="font-mono text-3xl font-medium tabular-nums text-foreground">
+            {total.toLocaleString("en-US")}
+          </dd>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-1">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              Answer Rate
-            </span>
-          </CardHeader>
-          <CardContent>
-            <div className="font-mono text-3xl font-semibold tabular-nums text-foreground">
-              {pct(answeredCount, total)}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="p-6 border-r border-b border-border space-y-2">
+          <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            Answer Rate
+          </dt>
+          <dd className="font-mono text-3xl font-medium tabular-nums text-foreground">
+            {pct(answeredCount, total)}
+          </dd>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-1">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              Avg Confidence
-            </span>
-          </CardHeader>
-          <CardContent>
-            <div className="font-mono text-3xl font-semibold tabular-nums text-foreground">
-              {data.avg_confidence_score != null
-                ? data.avg_confidence_score.toFixed(3)
-                : "Not scored"}
-            </div>
-            {total > 0 && (
-              <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                {totalConfidenceScored} of {total} scored
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        <div className="p-6 border-r border-b border-border space-y-2">
+          <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            Avg Confidence
+          </dt>
+          <dd className="font-mono text-3xl font-medium tabular-nums text-foreground">
+            {data.avg_confidence_score != null
+              ? data.avg_confidence_score.toFixed(3)
+              : "Not scored"}
+          </dd>
+          {total > 0 && (
+            <p className="font-mono text-[11px] text-muted-foreground">
+              {totalConfidenceScored} of {total} scored
+            </p>
+          )}
+        </div>
 
-        <Card>
-          <CardHeader className="pb-1">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              Latency (Avg / P95)
-            </span>
-          </CardHeader>
-          <CardContent>
-            <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
-              {formatMs(data.avg_latency_ms)}
-              <span className="text-muted-foreground font-normal mx-1.5">/</span>
-              {formatMs(data.p95_latency_ms)}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+        <div className="p-6 border-r border-b border-border space-y-2">
+          <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            Latency (Avg / P95)
+          </dt>
+          <dd className="font-mono text-xl font-medium tabular-nums text-foreground pt-1">
+            {formatMs(data.avg_latency_ms)}
+            <span className="text-muted-foreground font-normal mx-1.5">/</span>
+            {formatMs(data.p95_latency_ms)}
+          </dd>
+        </div>
+      </dl>
 
       {/* Outcomes + Daily Trend */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card className="lg:col-span-5">
-          <CardHeader className="pb-3">
-            <CardTitle className="font-mono text-xs uppercase tracking-widest text-muted-foreground font-medium">
-              Outcomes
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <div className="h-2 w-full bg-muted flex overflow-hidden">
-              {total > 0 &&
-                OUTCOME_ORDER.map((outcome) => {
-                  const count = outcomeMap.get(outcome) ?? 0;
-                  if (count === 0) return null;
-                  return (
-                    <div
-                      key={outcome}
-                      className={`${OUTCOME_BAR_CLASS[outcome]} h-full`}
-                      style={{ width: `${pctNum(count, total)}%` }}
-                      title={`${OUTCOME_LABEL[outcome]}: ${count} (${pct(count, total)})`}
-                    />
-                  );
-                })}
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 border border-border bg-surface lg:divide-x divide-border">
+        <div className="lg:col-span-5 p-6 flex flex-col gap-5 border-b lg:border-b-0 border-border">
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+            Outcomes
+          </h2>
 
-            <div className="divide-y divide-border">
-              {OUTCOME_ORDER.map((outcome) => {
+          <div className="h-2.5 w-full bg-background border border-border flex overflow-hidden">
+            {total > 0 &&
+              OUTCOME_ORDER.map((outcome) => {
                 const count = outcomeMap.get(outcome) ?? 0;
+                if (count === 0) return null;
                 return (
                   <div
                     key={outcome}
-                    className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 font-mono text-xs"
-                  >
-                    <span className={OUTCOME_TEXT_CLASS[outcome]}>
-                      {OUTCOME_LABEL[outcome]}
-                    </span>
-                    <div className="flex items-baseline gap-3 tabular-nums">
-                      <span className="text-foreground font-semibold">
-                        {count.toLocaleString("en-US")}
-                      </span>
-                      <span className="text-muted-foreground w-12 text-right">
-                        {pct(count, total)}
-                      </span>
-                    </div>
-                  </div>
+                    className={`${OUTCOME_BAR_CLASS[outcome]} h-full`}
+                    style={{ width: `${pctNum(count, total)}%` }}
+                    title={`${OUTCOME_LABEL[outcome]}: ${count} (${pct(count, total)})`}
+                  />
                 );
               })}
-            </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card className="lg:col-span-7 flex flex-col">
-          <CardHeader className="pb-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="font-mono text-xs uppercase tracking-widest text-muted-foreground font-medium">
-                Daily Trend (UTC)
-              </CardTitle>
-              <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                {OUTCOME_ORDER.map((outcome) => (
-                  <span key={outcome} className="flex items-center gap-1.5">
-                    <span
-                      className={`inline-block size-2 ${OUTCOME_BAR_CLASS[outcome]}`}
-                    />
+          <div className="divide-y divide-border border-t border-border">
+            {OUTCOME_ORDER.map((outcome) => {
+              const count = outcomeMap.get(outcome) ?? 0;
+              return (
+                <div
+                  key={outcome}
+                  className="py-3 last:pb-0 flex items-center justify-between gap-2 font-mono text-xs"
+                >
+                  <span className={OUTCOME_TEXT_CLASS[outcome]}>
                     {OUTCOME_LABEL[outcome]}
                   </span>
+                  <div className="flex items-baseline gap-4 tabular-nums">
+                    <span className="text-foreground font-medium">
+                      {count.toLocaleString("en-US")}
+                    </span>
+                    <span className="text-muted-foreground w-12 text-right">
+                      {pct(count, total)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 p-6 flex flex-col justify-between gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+              Daily Trend (UTC)
+            </h2>
+            <div className="flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+              {OUTCOME_ORDER.map((outcome) => (
+                <span key={outcome} className="flex items-center gap-1.5">
+                  <span
+                    className={`inline-block w-2.5 h-1 ${OUTCOME_BAR_CLASS[outcome]}`}
+                  />
+                  {OUTCOME_LABEL[outcome]}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {data.daily_trend.length === 0 ? (
+            <div className="h-44 border border-dashed border-border flex items-center justify-center text-xs font-mono text-muted-foreground">
+              No data
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <div className="h-44 border-b border-border flex items-end gap-1.5 pt-4 overflow-x-auto">
+                {data.daily_trend.map((point) => {
+                  const dayOutcomes = new Map<GenerationOutcome, number>();
+                  for (const oc of point.outcome_counts) {
+                    dayOutcomes.set(oc.outcome, oc.count);
+                  }
+                  const barHeightPct =
+                    maxDailyTotal > 0
+                      ? Math.max(4, (point.total_questions / maxDailyTotal) * 100)
+                      : 0;
+                  const tooltip = [
+                    `${point.date} (${point.total_questions})`,
+                    ...OUTCOME_ORDER.map(
+                      (o) => `${OUTCOME_LABEL[o]}: ${dayOutcomes.get(o) ?? 0}`
+                    ),
+                  ].join("\n");
+
+                  return (
+                    <div
+                      key={point.date}
+                      title={tooltip}
+                      className="group flex-1 min-w-7 h-full flex flex-col items-center justify-end gap-1"
+                    >
+                      <span className="font-mono text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 mechanical-lever tabular-nums">
+                        {point.total_questions}
+                      </span>
+                      <div
+                        className="w-full max-w-10 flex flex-col-reverse overflow-hidden"
+                        style={{ height: `${barHeightPct}%` }}
+                      >
+                        {OUTCOME_ORDER.map((outcome) => {
+                          const cnt = dayOutcomes.get(outcome) ?? 0;
+                          if (cnt === 0) return null;
+                          return (
+                            <div
+                              key={outcome}
+                              className={`w-full ${OUTCOME_BAR_CLASS[outcome]}`}
+                              style={{
+                                height: `${pctNum(cnt, point.total_questions)}%`,
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto">
+                {data.daily_trend.map((point) => (
+                  <div
+                    key={point.date}
+                    className="flex-1 min-w-7 text-center font-mono text-[10px] text-muted-foreground truncate"
+                  >
+                    {formatShortDate(point.date)}
+                  </div>
                 ))}
               </div>
             </div>
-          </CardHeader>
-          <CardContent className="flex-1 flex flex-col justify-end">
-            {data.daily_trend.length === 0 ? (
-              <div className="h-44 border border-dashed border-border flex items-center justify-center text-xs font-mono text-muted-foreground">
-                No data
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2">
-                <div className="h-44 border-b border-border flex items-end gap-1.5 pt-4 overflow-x-auto">
-                  {data.daily_trend.map((point) => {
-                    const dayOutcomes = new Map<GenerationOutcome, number>();
-                    for (const oc of point.outcome_counts) {
-                      dayOutcomes.set(oc.outcome, oc.count);
-                    }
-                    const barHeightPct =
-                      maxDailyTotal > 0
-                        ? Math.max(4, (point.total_questions / maxDailyTotal) * 100)
-                        : 0;
-                    const tooltip = [
-                      `${point.date} (${point.total_questions})`,
-                      ...OUTCOME_ORDER.map(
-                        (o) => `${OUTCOME_LABEL[o]}: ${dayOutcomes.get(o) ?? 0}`
-                      ),
-                    ].join("\n");
-
-                    return (
-                      <div
-                        key={point.date}
-                        title={tooltip}
-                        className="group flex-1 min-w-7 h-full flex flex-col items-center justify-end gap-1"
-                      >
-                        <span className="font-mono text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
-                          {point.total_questions}
-                        </span>
-                        <div
-                          className="w-full max-w-10 flex flex-col-reverse overflow-hidden"
-                          style={{ height: `${barHeightPct}%` }}
-                        >
-                          {OUTCOME_ORDER.map((outcome) => {
-                            const cnt = dayOutcomes.get(outcome) ?? 0;
-                            if (cnt === 0) return null;
-                            return (
-                              <div
-                                key={outcome}
-                                className={`w-full ${OUTCOME_BAR_CLASS[outcome]}`}
-                                style={{
-                                  height: `${pctNum(cnt, point.total_questions)}%`,
-                                }}
-                              />
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="flex items-center gap-1.5 overflow-x-auto">
-                  {data.daily_trend.map((point) => (
-                    <div
-                      key={point.date}
-                      className="flex-1 min-w-7 text-center font-mono text-[10px] text-muted-foreground truncate"
-                    >
-                      {formatShortDate(point.date)}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          )}
+        </div>
       </div>
 
       {/* Secondary Breakdown */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="font-mono text-xs uppercase tracking-widest text-muted-foreground font-medium">
-              Confidence
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-border bg-surface">
+        <div className="p-6 border-r border-b border-border flex flex-col gap-4">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+            Confidence Distribution
+          </h3>
+          <div className="flex flex-col gap-3.5">
             {[
               { label: "High  >= 0.70", count: buckets.high, bar: "bg-success" },
               { label: "Medium  0.40 – 0.70", count: buckets.medium, bar: "bg-warning" },
@@ -317,7 +287,7 @@ export function AnalyticsDashboardView({
                     </span>
                   </span>
                 </div>
-                <div className="h-1 w-full bg-muted overflow-hidden">
+                <div className="h-1 w-full bg-background overflow-hidden">
                   <div
                     className={`${row.bar} h-full`}
                     style={{
@@ -327,16 +297,14 @@ export function AnalyticsDashboardView({
                 </div>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="font-mono text-xs uppercase tracking-widest text-muted-foreground font-medium">
-              Channels
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+        <div className="p-6 border-r border-b border-border flex flex-col gap-4">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+            Channels
+          </h3>
+          <div className="flex flex-col gap-3.5">
             {data.channel_counts.length === 0 ? (
               <span className="font-mono text-xs text-muted-foreground">—</span>
             ) : (
@@ -351,60 +319,56 @@ export function AnalyticsDashboardView({
                       </span>
                     </span>
                   </div>
-                  <div className="h-1 w-full bg-muted overflow-hidden">
+                  <div className="h-1 w-full bg-background overflow-hidden">
                     <div
-                      className="bg-foreground/70 h-full"
+                      className="bg-foreground/75 h-full"
                       style={{ width: `${pctNum(item.count, total)}%` }}
                     />
                   </div>
                 </div>
               ))
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="font-mono text-xs uppercase tracking-widest text-muted-foreground font-medium">
-              Reasons & Errors
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            {data.reason_code_counts.length === 0 &&
-            data.error_category_counts.length === 0 ? (
-              <span className="font-mono text-xs text-muted-foreground">—</span>
-            ) : (
-              <div className="divide-y divide-border font-mono text-xs">
-                {data.reason_code_counts.map((item) => (
-                  <div
-                    key={item.reason_code}
-                    className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
-                  >
-                    <span className="text-muted-foreground">
-                      {item.reason_code}
-                    </span>
-                    <span className="text-foreground font-semibold tabular-nums">
-                      {item.count.toLocaleString("en-US")}
-                    </span>
-                  </div>
-                ))}
-                {data.error_category_counts.map((item) => (
-                  <div
-                    key={item.error_category}
-                    className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
-                  >
-                    <span className="text-destructive">
-                      {item.error_category}
-                    </span>
-                    <span className="text-foreground font-semibold tabular-nums">
-                      {item.count.toLocaleString("en-US")}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <div className="p-6 border-r border-b border-border flex flex-col gap-4">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+            Reasons & Errors
+          </h3>
+          {data.reason_code_counts.length === 0 &&
+          data.error_category_counts.length === 0 ? (
+            <span className="font-mono text-xs text-muted-foreground">—</span>
+          ) : (
+            <div className="divide-y divide-border font-mono text-xs">
+              {data.reason_code_counts.map((item) => (
+                <div
+                  key={item.reason_code}
+                  className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
+                >
+                  <span className="text-muted-foreground">
+                    {item.reason_code}
+                  </span>
+                  <span className="text-foreground font-medium tabular-nums">
+                    {item.count.toLocaleString("en-US")}
+                  </span>
+                </div>
+              ))}
+              {data.error_category_counts.map((item) => (
+                <div
+                  key={item.error_category}
+                  className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
+                >
+                  <span className="text-destructive">
+                    {item.error_category}
+                  </span>
+                  <span className="text-foreground font-medium tabular-nums">
+                    {item.count.toLocaleString("en-US")}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

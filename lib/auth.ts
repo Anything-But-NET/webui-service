@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
 import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 import { cookies } from "next/headers";
@@ -140,7 +141,7 @@ export interface ServerSessionState {
  * Resolves the active session for Server Components without mutating cookies
  * (Next.js forbids cookie writes during RSC render; Client syncs via /api/auth/me).
  */
-export async function getServerSession(): Promise<ServerSessionState> {
+export const getServerSession = cache(async (): Promise<ServerSessionState> => {
   await connection();
   const cookieStore = await cookies();
   const accessToken = cookieStore.get(ACCESS_COOKIE)?.value;
@@ -169,7 +170,7 @@ export async function getServerSession(): Promise<ServerSessionState> {
   }
 
   return { user: null, accessToken: null, needsCookieRefresh: false };
-}
+});
 
 /**
  * Lightweight CSRF protection for BFF mutation Route Handlers when using SameSite=Lax cookies.

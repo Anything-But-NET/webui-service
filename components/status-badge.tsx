@@ -11,7 +11,7 @@ import type {
   SyncStatus,
 } from "@/lib/types";
 
-type Tone = "success" | "warning" | "destructive" | "info" | "brand" | "muted";
+type Tone = "success" | "warning" | "destructive" | "info" | "brand" | "muted" | "neutral";
 
 const TONE_CLASSES: Record<Tone, string> = {
   success: "border border-success/40 bg-success/10 text-success px-1.5 py-0.5",
@@ -19,9 +19,10 @@ const TONE_CLASSES: Record<Tone, string> = {
   destructive:
     "border border-destructive/40 bg-destructive/10 text-destructive px-1.5 py-0.5",
   info: "border border-info/40 bg-info/10 text-info px-1.5 py-0.5",
-  brand: "border border-brand/40 bg-brand/10 text-brand px-1.5 py-0.5",
+  brand: "border border-brand/50 bg-brand/10 text-brand px-1.5 py-0.5",
+  neutral: "border border-input bg-surface text-foreground px-1.5 py-0.5",
   muted:
-    "border border-border bg-muted/60 text-muted-foreground px-1.5 py-0.5",
+    "border border-border bg-background text-muted-foreground px-1.5 py-0.5",
 };
 
 function StatusBadge({
@@ -36,7 +37,7 @@ function StatusBadge({
   return (
     <Badge
       variant="outline"
-      className={cn("font-mono", TONE_CLASSES[tone], className)}
+      className={cn("font-mono text-[11px] tracking-[0.04em]", TONE_CLASSES[tone], className)}
     >
       {label}
     </Badge>
@@ -89,8 +90,8 @@ export function ReasonCodeBadge({
 }
 
 const CHANNEL_TONE: Record<ChatChannel, Tone> = {
-  SLACK: "info",
-  TEAMS: "brand",
+  SLACK: "neutral",
+  TEAMS: "neutral",
 };
 
 export function ChatChannelBadge({
@@ -131,7 +132,7 @@ export function AuthorityBadge({
 }: {
   authority: OperatorAuthority;
 }) {
-  return <StatusBadge label={authority} tone="brand" />;
+  return <StatusBadge label={authority} tone="neutral" />;
 }
 
 const ESCALATION_STATUS_TONE: Record<EscalationResolutionStatus, Tone> = {

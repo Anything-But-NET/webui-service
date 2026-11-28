@@ -7,13 +7,6 @@ import { AnalyticsFilterBar } from "@/components/analytics-filter-bar";
 import { CopyButton } from "@/components/copy-button";
 import { ErrorPanel } from "@/components/error-panel";
 import { PageHeader, TableSkeleton } from "@/components/page-shell";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   fetchPromptOutcomeAnalytics,
   fetchPromptVersionDetail,
@@ -66,78 +59,73 @@ async function PromptDetailContent({
   const filterKey = `${id}|${channel ?? ""}|${from ?? ""}|${to ?? ""}`;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
         title={prompt.id}
+        monoTitle
         description={`Created ${formatDateTime(prompt.created_at)}`}
         actions={
           <div className="flex items-center gap-2">
             <CopyButton value={prompt.id} label="Copy ID" />
-            <Button
-              variant="outline"
-              size="sm"
-              render={<Link href="/prompts" />}
-              className="gap-1.5"
+            <Link
+              href="/prompts"
+              className="mechanical-lever inline-flex items-center gap-1.5 h-8 px-3 border border-input bg-background text-muted-foreground hover:text-foreground hover:border-foreground font-mono text-[11px] uppercase tracking-[0.06em]"
             >
               <ArrowLeft className="size-3.5" />
               <span>All Prompts</span>
-            </Button>
+            </Link>
           </div>
         }
       />
 
-      {/* Prompt Template & Metadata */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card className="lg:col-span-8">
-          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
-            <CardTitle className="font-mono text-xs uppercase tracking-widest text-muted-foreground font-medium">
+      {/* System Prompt & Metadata */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 border border-border bg-surface">
+          <div className="px-5 py-3 border-b border-border flex items-center justify-between gap-2">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
               System Prompt
-            </CardTitle>
+            </h2>
             <CopyButton value={prompt.prompt_text} label="Copy Prompt" />
-          </CardHeader>
-          <CardContent>
-            <pre className="bg-background border border-border p-4 font-mono text-xs leading-relaxed text-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">
-              {prompt.prompt_text}
-            </pre>
-          </CardContent>
-        </Card>
+          </div>
+          <pre className="bg-surface p-5 font-mono text-xs leading-relaxed text-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">
+            {prompt.prompt_text}
+          </pre>
+        </div>
 
-        <Card className="lg:col-span-4">
-          <CardHeader className="pb-3">
-            <CardTitle className="font-mono text-xs uppercase tracking-widest text-muted-foreground font-medium">
+        <div className="lg:col-span-4 border border-border bg-surface">
+          <div className="px-5 py-3 border-b border-border">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
               Metadata
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {metadataEntries.length === 0 ? (
-              <p className="font-mono text-xs text-muted-foreground">
-                No metadata attached.
-              </p>
-            ) : (
-              <dl className="divide-y divide-border border border-border bg-background">
-                {metadataEntries.map(([key, val]) => (
-                  <div
-                    key={key}
-                    className="px-3 py-2 flex items-start justify-between gap-3"
-                  >
-                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                      {key}
-                    </dt>
-                    <dd className="font-mono text-xs text-foreground text-right break-all">
-                      {formatMetadataValue(val)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </CardContent>
-        </Card>
+            </h2>
+          </div>
+          {metadataEntries.length === 0 ? (
+            <p className="p-5 font-mono text-xs text-muted-foreground">
+              No metadata attached.
+            </p>
+          ) : (
+            <dl className="divide-y divide-border bg-surface">
+              {metadataEntries.map(([key, val]) => (
+                <div
+                  key={key}
+                  className="px-4 py-2.5 flex items-start justify-between gap-3"
+                >
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                    {key}
+                  </dt>
+                  <dd className="font-mono text-xs text-foreground text-right break-all">
+                    {formatMetadataValue(val)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
       </div>
 
       {/* Prompt-Scoped Outcome Analytics */}
-      <div className="flex flex-col gap-4 pt-2 border-t border-border">
-        <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-          Scoped Outcome Analytics
+      <section className="flex flex-col gap-6 pt-6 border-t border-border">
+        <h2 className="font-heading text-3xl font-normal tracking-[-0.02em] text-foreground">
+          Scoped Outcome Analytics.
         </h2>
 
         <AnalyticsFilterBar
@@ -155,7 +143,7 @@ async function PromptDetailContent({
             message={analyticsResult.message}
           />
         )}
-      </div>
+      </section>
     </div>
   );
 }

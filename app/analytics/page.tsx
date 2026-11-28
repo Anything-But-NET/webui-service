@@ -36,8 +36,8 @@ async function AnalyticsContent({
   const filterKey = `${channel ?? ""}|${from ?? ""}|${to ?? ""}`;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Question Outcome Analytics" />
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Outcome Analytics." />
 
       <AnalyticsFilterBar
         key={filterKey}

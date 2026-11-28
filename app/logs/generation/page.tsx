@@ -6,7 +6,6 @@ import { GenerationFilterBar } from "@/components/logs-filter-bar";
 import { PageHeader, TableSkeleton } from "@/components/page-shell";
 import { PaginationBar } from "@/components/pagination-bar";
 import {
-  ChatChannelBadge,
   ErrorCategoryBadge,
   EscalationStatusBadge,
   GenerationOutcomeBadge,
@@ -85,8 +84,8 @@ async function GenerationLogsContent({
   const filterKey = `${outcome ?? ""}|${error_category ?? ""}|${from ?? ""}|${to ?? ""}`;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Generation Logs" />
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Generation Logs." />
 
       <GenerationFilterBar
         key={filterKey}
@@ -97,45 +96,50 @@ async function GenerationLogsContent({
         size={size}
       />
 
-      <div className="border border-border bg-card overflow-x-auto">
-        <Table>
+      <div className="border border-border bg-surface">
+        <Table className="table-fixed w-full">
           <TableHeader>
-            <TableRow className="bg-muted/40 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:bg-muted/40">
-              <TableHead className="px-4">Query ID</TableHead>
-              <TableHead className="px-4">Channel</TableHead>
-              <TableHead className="px-4">Outcome</TableHead>
-              <TableHead className="px-4">Reason</TableHead>
-              <TableHead className="px-4">Error Category</TableHead>
-              <TableHead className="px-4">Confidence</TableHead>
-              <TableHead className="px-4">Latency</TableHead>
-              <TableHead className="px-4">Prompt</TableHead>
-              <TableHead className="px-4">Created</TableHead>
+            <TableRow className="bg-panel/60 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:bg-panel/60">
+              <TableHead className="pl-4 pr-3 w-[22%]">Query</TableHead>
+              <TableHead className="px-3 w-[21%]">Outcome</TableHead>
+              <TableHead className="px-3 w-[19%]">Reason / Error</TableHead>
+              <TableHead className="px-3 w-[8%]">Score</TableHead>
+              <TableHead className="px-3 w-[9%]">Latency</TableHead>
+              <TableHead className="px-3 w-[8%]">Prompt</TableHead>
+              <TableHead className="pl-3 pr-4 w-[13%]">Created</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.items.length === 0 ? (
-              <TableRow>
+              <TableRow className="hover:bg-transparent">
                 <TableCell
-                  colSpan={9}
-                  className="px-4 py-10 text-center text-muted-foreground"
+                  colSpan={7}
+                  className="px-4 py-12 text-center font-mono text-xs text-muted-foreground"
                 >
                   No generation logs match the current filters.
                 </TableCell>
               </TableRow>
             ) : (
               data.items.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell className="px-4 font-mono text-xs text-foreground">
-                    {log.query_id}
+                <TableRow key={log.id} className="hover:bg-panel/80">
+                  <TableCell className="pl-4 pr-3 min-w-0">
+                    <div
+                      className="font-mono text-xs text-foreground truncate"
+                      title={log.query_id}
+                    >
+                      {log.query_id}
+                    </div>
+                    {log.channel && (
+                      <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                        {log.channel}
+                      </div>
+                    )}
                   </TableCell>
-                  <TableCell className="px-4">
-                    <ChatChannelBadge channel={log.channel} />
-                  </TableCell>
-                  <TableCell className="px-4">
+                  <TableCell className="px-3">
                     {log.escalation_id ? (
                       <Link
                         href={`/escalations/${log.escalation_id}`}
-                        className="inline-flex items-center gap-1.5 hover:opacity-80 transition-opacity"
+                        className="inline-flex flex-wrap items-center gap-1.5 hover:opacity-80 mechanical-lever"
                         title="View escalation"
                       >
                         <GenerationOutcomeBadge outcome={log.outcome} />
@@ -147,35 +151,42 @@ async function GenerationLogsContent({
                       <GenerationOutcomeBadge outcome={log.outcome} />
                     )}
                   </TableCell>
-                  <TableCell className="px-4">
-                    <ReasonCodeBadge reasonCode={log.reason_code} />
+                  <TableCell className="px-3">
+                    <div className="flex flex-wrap items-center gap-1">
+                      {log.reason_code && (
+                        <ReasonCodeBadge reasonCode={log.reason_code} />
+                      )}
+                      {log.error_category && (
+                        <ErrorCategoryBadge category={log.error_category} />
+                      )}
+                      {!log.reason_code && !log.error_category && (
+                        <span className="font-mono text-xs text-muted-foreground">—</span>
+                      )}
+                    </div>
                   </TableCell>
-                  <TableCell className="px-4">
-                    <ErrorCategoryBadge category={log.error_category} />
-                  </TableCell>
-                  <TableCell className="px-4 font-mono text-xs tabular-nums">
+                  <TableCell className="px-3 font-mono text-xs tabular-nums">
                     {log.confidence_score != null ? (
                       <span className="text-foreground">
                         {log.confidence_score.toFixed(3)}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">Not scored</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs tabular-nums">
+                  <TableCell className="px-3 font-mono text-xs tabular-nums whitespace-nowrap">
                     {log.latency_ms != null ? (
                       <span className="text-foreground">
                         {log.latency_ms.toLocaleString("en-US")} ms
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">Not recorded</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs">
+                  <TableCell className="px-3 font-mono text-xs">
                     {log.prompt_version_id ? (
                       <Link
                         href={`/prompts/${log.prompt_version_id}`}
-                        className="text-brand hover:underline"
+                        className="text-foreground underline underline-offset-4 hover:text-brand mechanical-lever"
                         title={log.prompt_version_id}
                       >
                         {log.prompt_version_id.slice(0, 8)}
@@ -184,7 +195,7 @@ async function GenerationLogsContent({
                       <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                  <TableCell className="pl-3 pr-4 font-mono text-[11px] text-muted-foreground whitespace-nowrap">
                     {formatDateTime(log.created_at)}
                   </TableCell>
                 </TableRow>

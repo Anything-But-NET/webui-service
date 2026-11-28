@@ -95,17 +95,17 @@ export function IngestionFilterBar({
   return (
     <form
       onSubmit={handleApply}
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 border border-border bg-card p-4 items-end"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 border border-border bg-surface p-4 items-end"
     >
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+        <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
           Status
         </label>
         <Select
           value={status}
           onValueChange={(value) => setStatus(value ?? ALL_VALUE)}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="w-full h-8 font-mono text-xs">
             <SelectValue placeholder="All statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -122,7 +122,7 @@ export function IngestionFilterBar({
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="filter-document-id"
-          className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+          className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
         >
           Document ID
         </label>
@@ -131,14 +131,14 @@ export function IngestionFilterBar({
           value={documentId}
           onChange={(e) => setDocumentId(e.target.value)}
           placeholder="doc-123"
-          className="font-mono text-xs"
+          className="h-8 font-mono text-xs"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="filter-from"
-          className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+          className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
         >
           From
         </label>
@@ -147,14 +147,14 @@ export function IngestionFilterBar({
           type="datetime-local"
           value={fromLocal}
           onChange={(e) => setFromLocal(e.target.value)}
-          className="font-mono text-xs"
+          className="h-8 font-mono text-xs"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="filter-to"
-          className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+          className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
         >
           To
         </label>
@@ -163,12 +163,12 @@ export function IngestionFilterBar({
           type="datetime-local"
           value={toLocal}
           onChange={(e) => setToLocal(e.target.value)}
-          className="font-mono text-xs"
+          className="h-8 font-mono text-xs"
         />
       </div>
 
       <div className="flex items-center gap-2">
-        <Button type="submit" size="sm" className="flex-1 gap-1.5">
+        <Button type="submit" size="sm" className="flex-1 h-8 gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em]">
           <Search className="size-3.5" />
           <span>Filter</span>
         </Button>
@@ -176,6 +176,7 @@ export function IngestionFilterBar({
           type="button"
           variant="outline"
           size="sm"
+          className="h-8"
           onClick={handleReset}
           aria-label="Reset filters"
         >
@@ -238,17 +239,17 @@ export function GenerationFilterBar({
   return (
     <form
       onSubmit={handleApply}
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 border border-border bg-card p-4 items-end"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 border border-border bg-surface p-4 items-end"
     >
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+        <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
           Outcome
         </label>
         <Select
           value={outcome}
           onValueChange={(value) => setOutcome(value ?? ALL_VALUE)}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="w-full h-8 font-mono text-xs">
             <SelectValue placeholder="All outcomes" />
           </SelectTrigger>
           <SelectContent>
@@ -263,14 +264,14 @@ export function GenerationFilterBar({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+        <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
           Error Category
         </label>
         <Select
           value={errorCategory}
           onValueChange={(value) => setErrorCategory(value ?? ALL_VALUE)}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="w-full h-8 font-mono text-xs">
             <SelectValue placeholder="All categories" />
           </SelectTrigger>
           <SelectContent>
@@ -287,7 +288,7 @@ export function GenerationFilterBar({
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="gen-filter-from"
-          className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+          className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
         >
           From
         </label>
@@ -296,14 +297,14 @@ export function GenerationFilterBar({
           type="datetime-local"
           value={fromLocal}
           onChange={(e) => setFromLocal(e.target.value)}
-          className="font-mono text-xs"
+          className="h-8 font-mono text-xs"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="gen-filter-to"
-          className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+          className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
         >
           To
         </label>
@@ -312,12 +313,12 @@ export function GenerationFilterBar({
           type="datetime-local"
           value={toLocal}
           onChange={(e) => setToLocal(e.target.value)}
-          className="font-mono text-xs"
+          className="h-8 font-mono text-xs"
         />
       </div>
 
       <div className="flex items-center gap-2">
-        <Button type="submit" size="sm" className="flex-1 gap-1.5">
+        <Button type="submit" size="sm" className="flex-1 h-8 gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em]">
           <Search className="size-3.5" />
           <span>Filter</span>
         </Button>
@@ -325,6 +326,7 @@ export function GenerationFilterBar({
           type="button"
           variant="outline"
           size="sm"
+          className="h-8"
           onClick={handleReset}
           aria-label="Reset filters"
         >

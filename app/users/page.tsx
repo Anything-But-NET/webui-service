@@ -31,13 +31,13 @@ async function UsersContent({ searchParams }: { searchParams: SearchParams }) {
   const data = result.data;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Users & ACLs" />
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Users & ACLs." />
 
-      <div className="border border-border bg-card">
+      <div className="border border-border bg-surface overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/40 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:bg-muted/40">
+            <TableRow className="bg-panel/60 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:bg-panel/60">
               <TableHead className="px-4">Email</TableHead>
               <TableHead className="px-4">Allowed Groups</TableHead>
               <TableHead className="px-4">Last Updated</TableHead>
@@ -49,14 +49,14 @@ async function UsersContent({ searchParams }: { searchParams: SearchParams }) {
               <TableRow>
                 <TableCell
                   colSpan={4}
-                  className="px-4 py-10 text-center text-muted-foreground"
+                  className="px-4 py-12 text-center font-mono text-xs text-muted-foreground"
                 >
                   No user ACL records found.
                 </TableCell>
               </TableRow>
             ) : (
               data.items.map((user) => (
-                <TableRow key={user.email}>
+                <TableRow key={user.email} className="hover:bg-panel/80">
                   <TableCell className="px-4 font-mono text-xs text-foreground">
                     {user.email}
                   </TableCell>
@@ -67,7 +67,7 @@ async function UsersContent({ searchParams }: { searchParams: SearchParams }) {
                           <Badge
                             key={group}
                             variant="outline"
-                            className="border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-foreground"
+                            className="border border-input bg-surface px-1.5 py-0.5 font-mono text-[11px] text-foreground"
                           >
                             {group}
                           </Badge>
@@ -79,10 +79,10 @@ async function UsersContent({ searchParams }: { searchParams: SearchParams }) {
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs text-muted-foreground">
+                  <TableCell className="px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
                     {formatDateTime(user.last_updated)}
                   </TableCell>
-                  <TableCell className="px-4 font-mono text-xs text-muted-foreground">
+                  <TableCell className="px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
                     {formatDateTime(user.last_sync_at)}
                   </TableCell>
                 </TableRow>

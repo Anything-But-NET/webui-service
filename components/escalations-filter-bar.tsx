@@ -88,40 +88,59 @@ export function EscalationsFilterBar({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Button
+      {/* Segmented Braun Status Rail */}
+      <div className="inline-flex flex-wrap border border-border bg-surface w-fit">
+        <button
           type="button"
-          size="xs"
-          variant={status === "ALL" ? "default" : "outline"}
           onClick={() => {
             setStatus("ALL");
             applyFilters("ALL", queryId, fromLocal, toLocal);
           }}
+          className={`mechanical-lever relative h-8 px-3.5 font-mono text-[11px] uppercase tracking-[0.06em] ${
+            status === "ALL"
+              ? "bg-panel text-foreground"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
         >
-          All
-        </Button>
+          <span>All</span>
+          {status === "ALL" && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[2px] bg-brand"
+            />
+          )}
+        </button>
         {STATUS_OPTIONS.map((opt) => (
-          <Button
+          <button
             key={opt.value}
             type="button"
-            size="xs"
-            variant={status === opt.value ? "default" : "outline"}
             onClick={() => {
               setStatus(opt.value);
               applyFilters(opt.value, queryId, fromLocal, toLocal);
             }}
+            className={`mechanical-lever relative h-8 px-3.5 border-l border-border font-mono text-[11px] uppercase tracking-[0.06em] ${
+              status === opt.value
+                ? "bg-panel text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
           >
-            {opt.label}
-          </Button>
+            <span>{opt.label}</span>
+            {status === opt.value && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-brand"
+              />
+            )}
+          </button>
         ))}
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 border border-border bg-card p-3 items-end"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 border border-border bg-surface p-4 items-end"
       >
-        <div className="flex flex-col gap-1">
-          <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+        <div className="flex flex-col gap-1.5">
+          <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
             Status
           </label>
           <Select
@@ -146,10 +165,10 @@ export function EscalationsFilterBar({
           </Select>
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="esc-filter-query-id"
-            className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+            className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
           >
             Query ID
           </label>
@@ -162,10 +181,10 @@ export function EscalationsFilterBar({
           />
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="esc-filter-from"
-            className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+            className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
           >
             From
           </label>
@@ -178,10 +197,10 @@ export function EscalationsFilterBar({
           />
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="esc-filter-to"
-            className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+            className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
           >
             To
           </label>
@@ -195,7 +214,7 @@ export function EscalationsFilterBar({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="submit" size="sm" className="flex-1 gap-1.5">
+          <Button type="submit" size="sm" className="flex-1 h-8 gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em]">
             <Search className="size-3.5" />
             <span>Apply</span>
           </Button>
@@ -204,6 +223,7 @@ export function EscalationsFilterBar({
               type="button"
               size="sm"
               variant="outline"
+              className="h-8"
               onClick={handleReset}
               aria-label="Reset filters"
             >

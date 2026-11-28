@@ -2,9 +2,14 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AnalyticsDashboardView } from "@/components/analytics-dashboard-view";
 import { AnalyticsFilterBar } from "@/components/analytics-filter-bar";
+import { AnalyticsTabs } from "@/components/analytics-tabs";
 import { ErrorPanel } from "@/components/error-panel";
+import { EscalationAnalyticsView } from "@/components/escalation-analytics-view";
 import { PageHeader, TableSkeleton } from "@/components/page-shell";
-import { fetchQuestionOutcomeAnalytics } from "@/lib/core-api";
+import {
+  fetchEscalationAnalytics,
+  fetchQuestionOutcomeAnalytics,
+} from "@/lib/core-api";
 import { singleParam } from "@/lib/format";
 import type { ChatChannel } from "@/lib/types";
 
@@ -26,18 +31,23 @@ async function AnalyticsContent({
   const from = singleParam(sp.from);
   const to = singleParam(sp.to);
 
-  const result = await fetchQuestionOutcomeAnalytics({ from, to, channel });
+  const [outcomesResult, escalationsResult] = await Promise.all([
+    fetchQuestionOutcomeAnalytics({ from, to, channel }),
+    fetchEscalationAnalytics({ from, to, channel }),
+  ]);
 
-  if (!result.ok) {
-    if (result.status === 401) redirect("/login");
-    return <ErrorPanel status={result.status} message={result.message} />;
+  if (!outcomesResult.ok && outcomesResult.status === 401) {
+    redirect("/login");
+  }
+  if (!escalationsResult.ok && escalationsResult.status === 401) {
+    redirect("/login");
   }
 
   const filterKey = `${channel ?? ""}|${from ?? ""}|${to ?? ""}`;
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Outcome Analytics." />
+      <PageHeader title="Analytics." />
 
       <AnalyticsFilterBar
         key={filterKey}
@@ -46,7 +56,28 @@ async function AnalyticsContent({
         initialTo={to}
       />
 
-      <AnalyticsDashboardView data={result.data} />
+      <AnalyticsTabs
+        outcomesContent={
+          outcomesResult.ok ? (
+            <AnalyticsDashboardView data={outcomesResult.data} />
+          ) : (
+            <ErrorPanel
+              status={outcomesResult.status}
+              message={outcomesResult.message}
+            />
+          )
+        }
+        escalationsContent={
+          escalationsResult.ok ? (
+            <EscalationAnalyticsView data={escalationsResult.data} />
+          ) : (
+            <ErrorPanel
+              status={escalationsResult.status}
+              message={escalationsResult.message}
+            />
+          )
+        }
+      />
     </div>
   );
 }

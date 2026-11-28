@@ -222,3 +222,26 @@ export interface PromptVersionDetail {
   metadata: Record<string, unknown>;
   created_at: string;
 }
+
+export interface EscalationStatusCount {
+  status: EscalationResolutionStatus;
+  count: number;
+}
+
+export interface DailyEscalationPoint {
+  date: string;
+  total_escalations: number;
+  resolved_count: number;
+}
+
+export interface EscalationAnalyticsResponse {
+  from: string | null;
+  to: string | null;
+  total_escalations: number;
+  status_counts: EscalationStatusCount[];
+  resolved_count: number;
+  resolution_rate: number | null;
+  avg_resolution_time_ms: number | null;
+  p95_resolution_time_ms: number | null;
+  daily_trend: DailyEscalationPoint[];
+}

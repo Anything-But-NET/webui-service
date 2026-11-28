@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { useSession } from "@/components/session-provider";
+import { SovaLogo } from "@/components/sova-logo";
 import { Button } from "./ui/button";
 import {
   NavigationMenu,
@@ -34,8 +35,9 @@ export default function Navbar() {
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground hover:text-brand transition-colors"
+            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground hover:text-brand transition-colors"
           >
+            <SovaLogo className="size-4 shrink-0" />
             <span className="font-heading text-base tracking-normal">
               SoVa Copilot
             </span>

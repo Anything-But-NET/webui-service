@@ -36,10 +36,12 @@ async function AnalyticsContent({
     fetchEscalationAnalytics({ from, to, channel }),
   ]);
 
-  if (!outcomesResult.ok && outcomesResult.status === 401) {
-    redirect("/login");
-  }
-  if (!escalationsResult.ok && escalationsResult.status === 401) {
+  if (
+    !outcomesResult.ok &&
+    outcomesResult.status === 401 &&
+    !escalationsResult.ok &&
+    escalationsResult.status === 401
+  ) {
     redirect("/login");
   }
 

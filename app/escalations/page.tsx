@@ -82,16 +82,16 @@ async function EscalationsContent({
       />
 
       <div className="border border-border bg-surface">
-        <Table className="table-fixed w-full">
+        <Table className="table-fixed w-full min-w-[1020px]">
           <TableHeader>
             <TableRow className="bg-panel/60 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:bg-panel/60">
-              <TableHead className="pl-4 pr-3 w-[27%]">Question</TableHead>
-              <TableHead className="px-3 w-[17%]">Requester</TableHead>
-              <TableHead className="px-3 w-[15%]">Status</TableHead>
-              <TableHead className="px-3 w-[17%]">Response</TableHead>
-              <TableHead className="px-3 w-[6%]">Score</TableHead>
-              <TableHead className="px-3 w-[11%]">Created</TableHead>
-              <TableHead className="pl-3 pr-4 w-[7%] text-right">Action</TableHead>
+              <TableHead className="pl-4 pr-3">Question</TableHead>
+              <TableHead className="px-3 w-[190px]">Requester</TableHead>
+              <TableHead className="px-3 w-[156px]">Status</TableHead>
+              <TableHead className="px-3 w-[160px]">Response</TableHead>
+              <TableHead className="px-3 w-[72px]">Score</TableHead>
+              <TableHead className="px-3 w-[164px]">Created</TableHead>
+              <TableHead className="pl-3 pr-4 w-[108px] text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

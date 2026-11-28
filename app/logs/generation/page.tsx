@@ -97,16 +97,16 @@ async function GenerationLogsContent({
       />
 
       <div className="border border-border bg-surface">
-        <Table className="table-fixed w-full">
+        <Table className="table-fixed w-full min-w-[1020px]">
           <TableHeader>
             <TableRow className="bg-panel/60 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:bg-panel/60">
-              <TableHead className="pl-4 pr-3 w-[22%]">Query</TableHead>
-              <TableHead className="px-3 w-[21%]">Outcome</TableHead>
-              <TableHead className="px-3 w-[19%]">Reason / Error</TableHead>
-              <TableHead className="px-3 w-[8%]">Score</TableHead>
-              <TableHead className="px-3 w-[9%]">Latency</TableHead>
-              <TableHead className="px-3 w-[8%]">Prompt</TableHead>
-              <TableHead className="pl-3 pr-4 w-[13%]">Created</TableHead>
+              <TableHead className="pl-4 pr-3">Query</TableHead>
+              <TableHead className="px-3 w-[210px]">Outcome</TableHead>
+              <TableHead className="px-3 w-[210px]">Reason / Error</TableHead>
+              <TableHead className="px-3 w-[72px]">Score</TableHead>
+              <TableHead className="px-3 w-[96px]">Latency</TableHead>
+              <TableHead className="px-3 w-[88px]">Prompt</TableHead>
+              <TableHead className="pl-3 pr-4 w-[164px]">Created</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

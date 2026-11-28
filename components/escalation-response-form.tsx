@@ -147,9 +147,6 @@ export function EscalationResponseForm({
                 No expert response was recorded before this escalation was marked {currentStatus}.
               </p>
             )}
-            <p className="font-mono text-[11px] text-muted-foreground">
-              {currentStatus} · TERMINAL STATE — RESPONSE EDITS LOCKED
-            </p>
           </div>
         ) : (
           <form

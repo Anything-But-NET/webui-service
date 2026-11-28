@@ -43,8 +43,18 @@ export function AnalyticsFilterBar({
   const [toLocal, setToLocal] = useState<string>(() =>
     toLocalDateTimeInput(initialTo)
   );
+  const [dateError, setDateError] = useState<string | null>(null);
 
   function pushParams(nextChannel: string, nextFrom?: string, nextTo?: string) {
+    if (
+      nextFrom &&
+      nextTo &&
+      new Date(nextTo).getTime() < new Date(nextFrom).getTime()
+    ) {
+      setDateError("End date (To) cannot be earlier than start date (From).");
+      return;
+    }
+    setDateError(null);
     const sp = new URLSearchParams();
     if (nextChannel !== ALL_VALUE) sp.set("channel", nextChannel);
     if (nextFrom) sp.set("from", nextFrom);
@@ -63,12 +73,14 @@ export function AnalyticsFilterBar({
     const start = new Date(now.getTime() - hours * 60 * 60 * 1000);
     const fromIso = start.toISOString();
     const toIso = now.toISOString();
+    setDateError(null);
     setFromLocal(toLocalDateTimeInput(fromIso));
     setToLocal(toLocalDateTimeInput(toIso));
     pushParams(channel, fromIso, toIso);
   }
 
   function handleReset() {
+    setDateError(null);
     setChannel(ALL_VALUE);
     setFromLocal("");
     setToLocal("");
@@ -141,7 +153,11 @@ export function AnalyticsFilterBar({
             id="analytics-filter-from"
             type="datetime-local"
             value={fromLocal}
-            onChange={(e) => setFromLocal(e.target.value)}
+            aria-invalid={Boolean(dateError)}
+            onChange={(e) => {
+              setFromLocal(e.target.value);
+              if (dateError) setDateError(null);
+            }}
             className="h-8 font-mono text-xs"
           />
         </div>
@@ -157,13 +173,21 @@ export function AnalyticsFilterBar({
             id="analytics-filter-to"
             type="datetime-local"
             value={toLocal}
-            onChange={(e) => setToLocal(e.target.value)}
+            aria-invalid={Boolean(dateError)}
+            onChange={(e) => {
+              setToLocal(e.target.value);
+              if (dateError) setDateError(null);
+            }}
             className="h-8 font-mono text-xs"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="submit" size="sm" className="flex-1 h-8 gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em]">
+          <Button
+            type="submit"
+            size="sm"
+            className="flex-1 h-8 gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em]"
+          >
             <Search className="size-3.5" />
             <span>Apply</span>
           </Button>
@@ -179,6 +203,12 @@ export function AnalyticsFilterBar({
           </Button>
         </div>
       </form>
+
+      {dateError && (
+        <p role="alert" className="font-mono text-xs text-destructive">
+          {dateError}
+        </p>
+      )}
     </div>
   );
 }

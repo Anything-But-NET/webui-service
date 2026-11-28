@@ -15,7 +15,12 @@ import {
 import { fetchEscalationDetail } from "@/lib/core-api";
 import { formatDateTime } from "@/lib/format";
 
-async function EscalationDetailContent({ id }: { id: string }) {
+async function EscalationDetailContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
   const result = await fetchEscalationDetail(id);
   if (!result.ok) {
     if (result.status === 401) redirect("/login");
@@ -202,15 +207,14 @@ async function EscalationDetailContent({ id }: { id: string }) {
   );
 }
 
-export default async function EscalationDetailPage({
+export default function EscalationDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
   return (
     <Suspense fallback={<TableSkeleton rows={5} />}>
-      <EscalationDetailContent id={id} />
+      <EscalationDetailContent params={params} />
     </Suspense>
   );
 }

@@ -23,6 +23,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "SoVa Copilot — Dashboard",
   description: "Enterprise Knowledge & Support Copilot diagnostics and access control.",
+  icons: {
+    icon: "/sova-logo.svg",
+  },
 };
 
 function ShellFallback() {

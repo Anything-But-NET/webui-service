@@ -99,58 +99,10 @@ export function EscalationsFilterBar({
     toLocal !== "";
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Segmented Braun Status Rail */}
-      <div className="inline-flex flex-wrap border border-border bg-surface w-fit">
-        <button
-          type="button"
-          onClick={() => {
-            setStatus("ALL");
-            applyFilters("ALL", queryId, fromLocal, toLocal);
-          }}
-          className={`mechanical-lever relative h-8 px-3.5 font-mono text-[11px] uppercase tracking-[0.06em] ${
-            status === "ALL"
-              ? "bg-panel text-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <span>All</span>
-          {status === "ALL" && (
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-[2px] bg-brand"
-            />
-          )}
-        </button>
-        {STATUS_OPTIONS.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => {
-              setStatus(opt.value);
-              applyFilters(opt.value, queryId, fromLocal, toLocal);
-            }}
-            className={`mechanical-lever relative h-8 px-3.5 border-l border-border font-mono text-[11px] uppercase tracking-[0.06em] ${
-              status === opt.value
-                ? "bg-panel text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <span>{opt.label}</span>
-            {status === opt.value && (
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-brand"
-              />
-            )}
-          </button>
-        ))}
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-3 border border-border bg-surface p-4"
-      >
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-3 border border-border bg-surface p-4"
+    >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div className="flex flex-col gap-1.5">
             <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
@@ -263,7 +215,6 @@ export function EscalationsFilterBar({
             {dateError}
           </p>
         )}
-      </form>
-    </div>
+    </form>
   );
 }

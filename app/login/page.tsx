@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
@@ -28,6 +28,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { user, setUser } = useSession();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -144,15 +145,30 @@ export default function LoginPage() {
                     >
                       Password
                     </FieldLabel>
-                    <Input
-                      {...field}
-                      id="login-password"
-                      aria-invalid={fieldState.invalid}
-                      placeholder=""
-                      type="password"
-                      autoComplete="current-password"
-                      className="h-10 font-mono text-xs"
-                    />
+                    <div className="relative">
+                      <Input
+                        {...field}
+                        id="login-password"
+                        aria-invalid={fieldState.invalid}
+                        placeholder=""
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        className="h-10 pr-10 font-mono text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-pressed={showPassword}
+                        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:text-foreground transition-colors cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="size-4" aria-hidden="true" />
+                        ) : (
+                          <Eye className="size-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
                     )}

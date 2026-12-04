@@ -1,3 +1,17 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  CompositionBar,
+  DailyStackedBarChart,
+  ExportCsvButton,
+  SegmentedToggle,
+  downloadCsv,
+  formatPct,
+  pctNum,
+  type ChartSeriesDef,
+  type StackedColumnDatum,
+} from "@/components/editorial-charts";
 import type {
   GenerationOutcome,
   QuestionOutcomesAnalyticsResponse,
@@ -10,36 +24,32 @@ const OUTCOME_ORDER: GenerationOutcome[] = [
   "FAILURE",
 ];
 
-const OUTCOME_TEXT_CLASS: Record<GenerationOutcome, string> = {
-  ANSWERED: "text-success",
-  SAFE_NO_ANSWER: "text-warning",
-  ESCALATED: "text-brand",
-  FAILURE: "text-destructive",
-};
-
-const OUTCOME_BAR_CLASS: Record<GenerationOutcome, string> = {
-  ANSWERED: "bg-success",
-  SAFE_NO_ANSWER: "bg-warning",
-  ESCALATED: "bg-brand",
-  FAILURE: "bg-destructive",
-};
-
-const OUTCOME_LABEL: Record<GenerationOutcome, string> = {
-  ANSWERED: "Answered",
-  SAFE_NO_ANSWER: "Safe No-Answer",
-  ESCALATED: "Escalated",
-  FAILURE: "Failure",
-};
-
-function pct(part: number, total: number): string {
-  if (total <= 0) return "0.0%";
-  return `${((part / total) * 100).toFixed(1)}%`;
-}
-
-function pctNum(part: number, total: number): number {
-  if (total <= 0) return 0;
-  return Math.max(0, Math.min(100, (part / total) * 100));
-}
+const OUTCOME_SERIES: ChartSeriesDef[] = [
+  {
+    key: "ANSWERED",
+    label: "Answered",
+    colorVar: "--success",
+    textClass: "text-success",
+  },
+  {
+    key: "SAFE_NO_ANSWER",
+    label: "Safe No-Answer",
+    colorVar: "--warning",
+    textClass: "text-warning",
+  },
+  {
+    key: "ESCALATED",
+    label: "Escalated",
+    colorVar: "--brand",
+    textClass: "text-brand",
+  },
+  {
+    key: "FAILURE",
+    label: "Failure",
+    colorVar: "--destructive",
+    textClass: "text-destructive",
+  },
+];
 
 function formatMs(value: number | null): string {
   if (value == null) return "Not recorded";
@@ -57,21 +67,64 @@ export function AnalyticsDashboardView({
 }: {
   data: QuestionOutcomesAnalyticsResponse;
 }) {
-  const outcomeMap = new Map<GenerationOutcome, number>();
-  for (const item of data.outcome_counts) {
-    outcomeMap.set(item.outcome, item.count);
-  }
+  const [trendMode, setTrendMode] = useState<"count" | "percent">("count");
+  const [hoveredSeries, setHoveredSeries] = useState<string | null>(null);
+  const [lockedSeries, setLockedSeries] = useState<string | null>(null);
+
+  const focusedSeries = lockedSeries ?? hoveredSeries;
+
+  const outcomeCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const item of data.outcome_counts) {
+      map[item.outcome] = item.count;
+    }
+    return map;
+  }, [data.outcome_counts]);
 
   const total = data.total_questions;
-  const answeredCount = outcomeMap.get("ANSWERED") ?? 0;
+  const answeredCount = outcomeCounts.ANSWERED ?? 0;
 
   const buckets = data.confidence_buckets;
   const totalConfidenceScored = buckets.high + buckets.medium + buckets.low;
 
-  const maxDailyTotal = data.daily_trend.reduce(
-    (max, day) => Math.max(max, day.total_questions),
-    0
+  const dailyChartData: StackedColumnDatum[] = useMemo(
+    () =>
+      data.daily_trend.map((point) => {
+        const values: Record<string, number> = {};
+        for (const oc of point.outcome_counts) {
+          values[oc.outcome] = oc.count;
+        }
+        return {
+          id: point.date,
+          label: formatShortDate(point.date),
+          fullLabel: point.date,
+          total: point.total_questions,
+          values,
+        };
+      }),
+    [data.daily_trend]
   );
+
+  const toggleSeriesLock = (key: string) => {
+    setLockedSeries((prev) => (prev === key ? null : key));
+  };
+
+  const handleExportCsv = () => {
+    const headers = [
+      "date_utc",
+      "total_questions",
+      ...OUTCOME_ORDER.map((o) => o.toLowerCase()),
+    ];
+    const rows = data.daily_trend.map((point) => {
+      const m = new Map(point.outcome_counts.map((c) => [c.outcome, c.count]));
+      return [
+        point.date,
+        point.total_questions,
+        ...OUTCOME_ORDER.map((o) => m.get(o) ?? 0),
+      ];
+    });
+    downloadCsv("sova-outcomes-daily-trend.csv", headers, rows);
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -99,7 +152,7 @@ export function AnalyticsDashboardView({
             Answer Rate
           </dt>
           <dd className="font-mono text-3xl font-medium tabular-nums text-foreground">
-            {pct(answeredCount, total)}
+            {formatPct(answeredCount, total)}
           </dd>
         </div>
 
@@ -113,8 +166,9 @@ export function AnalyticsDashboardView({
               : "Not scored"}
           </dd>
           {total > 0 && (
-            <p className="font-mono text-[11px] text-muted-foreground">
-              {totalConfidenceScored} of {total} scored
+            <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
+              {totalConfidenceScored.toLocaleString("en-US")} of{" "}
+              {total.toLocaleString("en-US")} scored
             </p>
           )}
         </div>
@@ -138,130 +192,81 @@ export function AnalyticsDashboardView({
             Outcomes
           </h2>
 
-          <div className="h-2.5 w-full bg-background border border-border flex overflow-hidden">
-            {total > 0 &&
-              OUTCOME_ORDER.map((outcome) => {
-                const count = outcomeMap.get(outcome) ?? 0;
-                if (count === 0) return null;
-                return (
-                  <div
-                    key={outcome}
-                    className={`${OUTCOME_BAR_CLASS[outcome]} h-full`}
-                    style={{ width: `${pctNum(count, total)}%` }}
-                    title={`${OUTCOME_LABEL[outcome]}: ${count} (${pct(count, total)})`}
-                  />
-                );
-              })}
-          </div>
+          <CompositionBar
+            series={OUTCOME_SERIES}
+            counts={outcomeCounts}
+            total={total}
+            activeSeries={hoveredSeries}
+            lockedSeries={lockedSeries}
+            onHoverSeries={setHoveredSeries}
+            onToggleSeries={toggleSeriesLock}
+          />
 
           <div className="divide-y divide-border border-t border-border">
-            {OUTCOME_ORDER.map((outcome) => {
-              const count = outcomeMap.get(outcome) ?? 0;
+            {OUTCOME_SERIES.map((s) => {
+              const count = outcomeCounts[s.key] ?? 0;
+              const isLocked = lockedSeries === s.key;
+              const isDimmed = focusedSeries != null && focusedSeries !== s.key;
               return (
-                <div
-                  key={outcome}
-                  className="py-3 last:pb-0 flex items-center justify-between gap-2 font-mono text-xs"
+                <button
+                  key={s.key}
+                  type="button"
+                  onMouseEnter={() => setHoveredSeries(s.key)}
+                  onMouseLeave={() => setHoveredSeries(null)}
+                  onClick={() => toggleSeriesLock(s.key)}
+                  aria-pressed={isLocked}
+                  className={`mechanical-lever w-full py-3 px-2 -mx-2 last:pb-2 flex items-center justify-between gap-2 font-mono text-xs text-left cursor-pointer focus-visible:outline-1 focus-visible:outline-brand ${
+                    isLocked ? "bg-panel" : "hover:bg-panel/60"
+                  }`}
+                  style={{ opacity: isDimmed ? 0.35 : 1 }}
                 >
-                  <span className={OUTCOME_TEXT_CLASS[outcome]}>
-                    {OUTCOME_LABEL[outcome]}
-                  </span>
+                  <span className={s.textClass}>{s.label}</span>
                   <div className="flex items-baseline gap-4 tabular-nums">
                     <span className="text-foreground font-medium">
                       {count.toLocaleString("en-US")}
                     </span>
                     <span className="text-muted-foreground w-12 text-right">
-                      {pct(count, total)}
+                      {formatPct(count, total)}
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
         </div>
 
-        <div className="lg:col-span-7 p-6 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-7 p-6 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
               Daily Trend (UTC)
             </h2>
-            <div className="flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
-              {OUTCOME_ORDER.map((outcome) => (
-                <span key={outcome} className="flex items-center gap-1.5">
-                  <span
-                    className={`inline-block w-2.5 h-1 ${OUTCOME_BAR_CLASS[outcome]}`}
-                  />
-                  {OUTCOME_LABEL[outcome]}
-                </span>
-              ))}
+
+            <div className="flex items-center gap-2">
+              <SegmentedToggle
+                value={trendMode}
+                onChange={setTrendMode}
+                ariaLabel="Daily trend scale"
+                options={[
+                  { value: "count", label: "Volume" },
+                  { value: "percent", label: "% Share" },
+                ]}
+              />
+              <ExportCsvButton
+                onClick={handleExportCsv}
+                disabled={data.daily_trend.length === 0}
+              />
             </div>
           </div>
 
-          {data.daily_trend.length === 0 ? (
-            <div className="h-44 border border-dashed border-border flex items-center justify-center text-xs font-mono text-muted-foreground">
-              No data
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <div className="h-44 border-b border-border flex items-end gap-1.5 pt-4 overflow-x-auto">
-                {data.daily_trend.map((point) => {
-                  const dayOutcomes = new Map<GenerationOutcome, number>();
-                  for (const oc of point.outcome_counts) {
-                    dayOutcomes.set(oc.outcome, oc.count);
-                  }
-                  const barHeightPct =
-                    maxDailyTotal > 0
-                      ? Math.max(4, (point.total_questions / maxDailyTotal) * 100)
-                      : 0;
-                  const tooltip = [
-                    `${point.date} (${point.total_questions})`,
-                    ...OUTCOME_ORDER.map(
-                      (o) => `${OUTCOME_LABEL[o]}: ${dayOutcomes.get(o) ?? 0}`
-                    ),
-                  ].join("\n");
-
-                  return (
-                    <div
-                      key={point.date}
-                      title={tooltip}
-                      className="group flex-1 min-w-7 h-full flex flex-col items-center justify-end gap-1"
-                    >
-                      <span className="font-mono text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 mechanical-lever tabular-nums">
-                        {point.total_questions}
-                      </span>
-                      <div
-                        className="w-full max-w-10 flex flex-col-reverse overflow-hidden"
-                        style={{ height: `${barHeightPct}%` }}
-                      >
-                        {OUTCOME_ORDER.map((outcome) => {
-                          const cnt = dayOutcomes.get(outcome) ?? 0;
-                          if (cnt === 0) return null;
-                          return (
-                            <div
-                              key={outcome}
-                              className={`w-full ${OUTCOME_BAR_CLASS[outcome]}`}
-                              style={{
-                                height: `${pctNum(cnt, point.total_questions)}%`,
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="flex items-center gap-1.5 overflow-x-auto">
-                {data.daily_trend.map((point) => (
-                  <div
-                    key={point.date}
-                    className="flex-1 min-w-7 text-center font-mono text-[10px] text-muted-foreground truncate"
-                  >
-                    {formatShortDate(point.date)}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <DailyStackedBarChart
+            data={dailyChartData}
+            series={OUTCOME_SERIES}
+            mode={trendMode}
+            activeSeries={hoveredSeries}
+            lockedSeries={lockedSeries}
+            onHoverSeries={setHoveredSeries}
+            onToggleSeries={toggleSeriesLock}
+          />
         </div>
       </div>
 
@@ -274,8 +279,16 @@ export function AnalyticsDashboardView({
           <div className="flex flex-col gap-3.5">
             {[
               { label: "High  >= 0.70", count: buckets.high, bar: "bg-success" },
-              { label: "Medium  0.40 – 0.70", count: buckets.medium, bar: "bg-warning" },
-              { label: "Low  < 0.40", count: buckets.low, bar: "bg-destructive" },
+              {
+                label: "Medium  0.40 – 0.70",
+                count: buckets.medium,
+                bar: "bg-warning",
+              },
+              {
+                label: "Low  < 0.40",
+                count: buckets.low,
+                bar: "bg-destructive",
+              },
             ].map((row) => (
               <div key={row.label} className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between font-mono text-xs">
@@ -283,7 +296,7 @@ export function AnalyticsDashboardView({
                   <span className="tabular-nums text-foreground">
                     {row.count.toLocaleString("en-US")}{" "}
                     <span className="text-muted-foreground">
-                      ({pct(row.count, totalConfidenceScored)})
+                      ({formatPct(row.count, totalConfidenceScored)})
                     </span>
                   </span>
                 </div>
@@ -315,7 +328,7 @@ export function AnalyticsDashboardView({
                     <span className="tabular-nums text-foreground">
                       {item.count.toLocaleString("en-US")}{" "}
                       <span className="text-muted-foreground">
-                        ({pct(item.count, total)})
+                        ({formatPct(item.count, total)})
                       </span>
                     </span>
                   </div>
@@ -333,7 +346,7 @@ export function AnalyticsDashboardView({
 
         <div className="p-6 border-r border-b border-border flex flex-col gap-4">
           <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
-            Reasons & Errors
+            Reasons &amp; Errors
           </h3>
           {data.reason_code_counts.length === 0 &&
           data.error_category_counts.length === 0 ? (

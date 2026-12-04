@@ -1,49 +1,68 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  CompositionBar,
+  DailyStackedBarChart,
+  ExportCsvButton,
+  SegmentedToggle,
+  downloadCsv,
+  formatPct,
+  type ChartSeriesDef,
+  type StackedColumnDatum,
+} from "@/components/editorial-charts";
 import type {
   EscalationAnalyticsResponse,
   EscalationResolutionStatus,
 } from "@/lib/types";
 
-const STATUS_ORDER: EscalationResolutionStatus[] = [
-  "PENDING",
-  "IN_PROGRESS",
-  "RESOLVED",
-  "CLOSED",
-  "CANCELLED",
+const STATUS_SERIES: ChartSeriesDef[] = [
+  {
+    key: "PENDING",
+    label: "Pending",
+    colorVar: "--warning",
+    textClass: "text-warning",
+  },
+  {
+    key: "IN_PROGRESS",
+    label: "In Progress",
+    colorVar: "--info",
+    textClass: "text-info",
+  },
+  {
+    key: "RESOLVED",
+    label: "Resolved",
+    colorVar: "--success",
+    textClass: "text-success",
+  },
+  {
+    key: "CLOSED",
+    label: "Closed",
+    colorVar: "--muted-foreground",
+    textClass: "text-muted-foreground",
+  },
+  {
+    key: "CANCELLED",
+    label: "Cancelled",
+    colorVar: "--destructive",
+    textClass: "text-destructive",
+  },
 ];
 
-const STATUS_TEXT_CLASS: Record<EscalationResolutionStatus, string> = {
-  PENDING: "text-warning",
-  IN_PROGRESS: "text-info",
-  RESOLVED: "text-success",
-  CLOSED: "text-muted-foreground",
-  CANCELLED: "text-destructive",
-};
-
-const STATUS_BAR_CLASS: Record<EscalationResolutionStatus, string> = {
-  PENDING: "bg-warning",
-  IN_PROGRESS: "bg-info",
-  RESOLVED: "bg-success",
-  CLOSED: "bg-muted-foreground/60",
-  CANCELLED: "bg-destructive",
-};
-
-const STATUS_LABEL: Record<EscalationResolutionStatus, string> = {
-  PENDING: "Pending",
-  IN_PROGRESS: "In Progress",
-  RESOLVED: "Resolved",
-  CLOSED: "Closed",
-  CANCELLED: "Cancelled",
-};
-
-function pct(part: number, total: number): string {
-  if (total <= 0) return "0.0%";
-  return `${((part / total) * 100).toFixed(1)}%`;
-}
-
-function pctNum(part: number, total: number): number {
-  if (total <= 0) return 0;
-  return Math.max(0, Math.min(100, (part / total) * 100));
-}
+const COHORT_SERIES: ChartSeriesDef[] = [
+  {
+    key: "RESOLVED",
+    label: "Resolved",
+    colorVar: "--success",
+    textClass: "text-success",
+  },
+  {
+    key: "UNRESOLVED",
+    label: "Unresolved",
+    colorVar: "--warning",
+    textClass: "text-warning",
+  },
+];
 
 function formatDurationMs(value: number | null): string {
   if (value == null) return "Not recorded";
@@ -69,16 +88,62 @@ export function EscalationAnalyticsView({
 }: {
   data: EscalationAnalyticsResponse;
 }) {
-  const statusMap = new Map<EscalationResolutionStatus, number>();
-  for (const item of data.status_counts) {
-    statusMap.set(item.status, item.count);
-  }
+  const [trendMode, setTrendMode] = useState<"count" | "percent">("count");
+  const [hoveredStatus, setHoveredStatus] = useState<string | null>(null);
+  const [lockedStatus, setLockedStatus] = useState<string | null>(null);
+  const [hoveredCohort, setHoveredCohort] = useState<string | null>(null);
+  const [lockedCohort, setLockedCohort] = useState<string | null>(null);
+
+  const focusedStatus = lockedStatus ?? hoveredStatus;
+
+  const statusCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const item of data.status_counts) {
+      map[item.status] = item.count;
+    }
+    return map;
+  }, [data.status_counts]);
 
   const total = data.total_escalations;
-  const maxDailyTotal = data.daily_trend.reduce(
-    (max, day) => Math.max(max, day.total_escalations),
-    0
+
+  const dailyChartData: StackedColumnDatum[] = useMemo(
+    () =>
+      data.daily_trend.map((point) => ({
+        id: point.date,
+        label: formatShortDate(point.date),
+        fullLabel: point.date,
+        total: point.total_escalations,
+        values: {
+          RESOLVED: point.resolved_count,
+          UNRESOLVED: Math.max(0, point.total_escalations - point.resolved_count),
+        },
+      })),
+    [data.daily_trend]
   );
+
+  const toggleStatusLock = (key: string) => {
+    setLockedStatus((prev) => (prev === key ? null : key));
+  };
+
+  const toggleCohortLock = (key: string) => {
+    setLockedCohort((prev) => (prev === key ? null : key));
+  };
+
+  const handleExportCsv = () => {
+    const headers = [
+      "date_utc",
+      "total_escalations",
+      "resolved_count",
+      "unresolved_count",
+    ];
+    const rows = data.daily_trend.map((point) => [
+      point.date,
+      point.total_escalations,
+      point.resolved_count,
+      Math.max(0, point.total_escalations - point.resolved_count),
+    ]);
+    downloadCsv("sova-escalations-daily-cohort.csv", headers, rows);
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -140,125 +205,82 @@ export function EscalationAnalyticsView({
             Status Breakdown
           </h2>
 
-          <div className="h-2.5 w-full bg-background border border-border flex overflow-hidden">
-            {total > 0 &&
-              STATUS_ORDER.map((status) => {
-                const count = statusMap.get(status) ?? 0;
-                if (count === 0) return null;
-                return (
-                  <div
-                    key={status}
-                    className={`${STATUS_BAR_CLASS[status]} h-full`}
-                    style={{ width: `${pctNum(count, total)}%` }}
-                    title={`${STATUS_LABEL[status]}: ${count} (${pct(count, total)})`}
-                  />
-                );
-              })}
-          </div>
+          <CompositionBar
+            series={STATUS_SERIES}
+            counts={statusCounts}
+            total={total}
+            activeSeries={hoveredStatus}
+            lockedSeries={lockedStatus}
+            onHoverSeries={setHoveredStatus}
+            onToggleSeries={toggleStatusLock}
+          />
 
           <div className="divide-y divide-border border-t border-border">
-            {STATUS_ORDER.map((status) => {
-              const count = statusMap.get(status) ?? 0;
+            {STATUS_SERIES.map((s) => {
+              const count =
+                statusCounts[s.key as EscalationResolutionStatus] ?? 0;
+              const isLocked = lockedStatus === s.key;
+              const isDimmed = focusedStatus != null && focusedStatus !== s.key;
               return (
-                <div
-                  key={status}
-                  className="py-3 last:pb-0 flex items-center justify-between gap-2 font-mono text-xs"
+                <button
+                  key={s.key}
+                  type="button"
+                  onMouseEnter={() => setHoveredStatus(s.key)}
+                  onMouseLeave={() => setHoveredStatus(null)}
+                  onClick={() => toggleStatusLock(s.key)}
+                  aria-pressed={isLocked}
+                  className={`mechanical-lever w-full py-3 px-2 -mx-2 last:pb-2 flex items-center justify-between gap-2 font-mono text-xs text-left cursor-pointer focus-visible:outline-1 focus-visible:outline-brand ${
+                    isLocked ? "bg-panel" : "hover:bg-panel/60"
+                  }`}
+                  style={{ opacity: isDimmed ? 0.35 : 1 }}
                 >
-                  <span className={STATUS_TEXT_CLASS[status]}>
-                    {STATUS_LABEL[status]}
-                  </span>
+                  <span className={s.textClass}>{s.label}</span>
                   <div className="flex items-baseline gap-4 tabular-nums">
                     <span className="text-foreground font-medium">
                       {count.toLocaleString("en-US")}
                     </span>
                     <span className="text-muted-foreground w-12 text-right">
-                      {pct(count, total)}
+                      {formatPct(count, total)}
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
         </div>
 
-        <div className="lg:col-span-7 p-6 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-7 p-6 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
               Daily Creation Cohort (UTC)
             </h2>
-            <div className="flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block w-2.5 h-1 bg-success" />
-                Resolved
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block w-2.5 h-1 bg-warning/75" />
-                Unresolved
-              </span>
+
+            <div className="flex items-center gap-2">
+              <SegmentedToggle
+                value={trendMode}
+                onChange={setTrendMode}
+                ariaLabel="Daily cohort scale"
+                options={[
+                  { value: "count", label: "Volume" },
+                  { value: "percent", label: "% Share" },
+                ]}
+              />
+              <ExportCsvButton
+                onClick={handleExportCsv}
+                disabled={data.daily_trend.length === 0}
+              />
             </div>
           </div>
 
-          {data.daily_trend.length === 0 ? (
-            <div className="h-44 border border-dashed border-border flex items-center justify-center text-xs font-mono text-muted-foreground">
-              No data
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <div className="h-44 border-b border-border flex items-end gap-1.5 pt-4 overflow-x-auto">
-                {data.daily_trend.map((point) => {
-                  const barHeightPct =
-                    maxDailyTotal > 0
-                      ? Math.max(4, (point.total_escalations / maxDailyTotal) * 100)
-                      : 0;
-                  const resolvedPct = pctNum(
-                    point.resolved_count,
-                    point.total_escalations
-                  );
-                  const unresolvedPct = Math.max(0, 100 - resolvedPct);
-                  const tooltip = `${point.date}\nTotal: ${point.total_escalations}\nResolved: ${point.resolved_count}`;
-
-                  return (
-                    <div
-                      key={point.date}
-                      title={tooltip}
-                      className="group flex-1 min-w-7 h-full flex flex-col items-center justify-end gap-1"
-                    >
-                      <span className="font-mono text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 mechanical-lever tabular-nums">
-                        {point.total_escalations}
-                      </span>
-                      <div
-                        className="w-full max-w-10 flex flex-col-reverse overflow-hidden"
-                        style={{ height: `${barHeightPct}%` }}
-                      >
-                        {point.resolved_count > 0 && (
-                          <div
-                            className="w-full bg-success"
-                            style={{ height: `${resolvedPct}%` }}
-                          />
-                        )}
-                        {unresolvedPct > 0 && (
-                          <div
-                            className="w-full bg-warning/75"
-                            style={{ height: `${unresolvedPct}%` }}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="flex items-center gap-1.5 overflow-x-auto">
-                {data.daily_trend.map((point) => (
-                  <div
-                    key={point.date}
-                    className="flex-1 min-w-7 text-center font-mono text-[10px] text-muted-foreground truncate"
-                  >
-                    {formatShortDate(point.date)}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <DailyStackedBarChart
+            data={dailyChartData}
+            series={COHORT_SERIES}
+            mode={trendMode}
+            activeSeries={hoveredCohort}
+            lockedSeries={lockedCohort}
+            onHoverSeries={setHoveredCohort}
+            onToggleSeries={toggleCohortLock}
+          />
         </div>
       </div>
     </div>

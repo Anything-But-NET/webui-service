@@ -11,7 +11,7 @@ interface NavItem {
   label: string;
   href: string;
   match: (pathname: string) => boolean;
-  requires?: OperatorAuthority | "ESCALATIONS_OR_OPERATORS";
+  requires?: OperatorAuthority;
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -25,7 +25,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Escalations",
     href: "/escalations",
     match: (p) => p.startsWith("/escalations"),
-    requires: "ESCALATIONS_OR_OPERATORS",
+    requires: "ESCALATIONS",
   },
   {
     label: "Prompts",
@@ -71,13 +71,7 @@ export default function Navbar() {
 
   const authorities = new Set(user?.authorities ?? []);
   const visibleItems = user
-    ? NAV_ITEMS.filter((item) => {
-        if (!item.requires) return true;
-        if (item.requires === "ESCALATIONS_OR_OPERATORS") {
-          return authorities.has("ESCALATIONS") || authorities.has("OPERATORS");
-        }
-        return authorities.has(item.requires);
-      })
+    ? NAV_ITEMS.filter((item) => !item.requires || authorities.has(item.requires))
     : [];
 
   return (

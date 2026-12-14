@@ -85,11 +85,7 @@ async function DashboardOverview() {
 
   const user = session.user;
   const granted = new Set(user.authorities);
-  const availableModules = MODULES.filter(
-    (m) =>
-      granted.has(m.authority) ||
-      (m.authority === "ESCALATIONS" && granted.has("OPERATORS"))
-  );
+  const availableModules = MODULES.filter((m) => granted.has(m.authority));
 
   const analyticsResult = granted.has("ANALYTICS")
     ? await fetchQuestionOutcomeAnalytics({})
